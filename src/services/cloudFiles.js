@@ -1,8 +1,18 @@
 
-const API_BASE_URL = (
-  import.meta.env.VITE_API_URL ||
-  "https://mydoc-backend-qhsu.onrender.com"
+const SAME_ORIGIN_API_HOSTS = new Set([
+  "mydoc-frontend.onrender.com",
+  "mydoc-k6h0.onrender.com",
+]);
+const USE_SAME_ORIGIN_API = SAME_ORIGIN_API_HOSTS.has(
+  globalThis.location?.hostname || ""
+);
+const API_BASE_URL = (USE_SAME_ORIGIN_API
+  ? ""
+  : import.meta.env.VITE_API_URL || "https://mydoc-backend-qhsu.onrender.com"
 ).replace(/\/+$/, "");
+const API_HEALTH_URL = USE_SAME_ORIGIN_API
+  ? "/api/health"
+  : `${API_BASE_URL}/health`;
 const API_URL = `${API_BASE_URL}/api/documents`;
 const APPLICATIONS_URL = `${API_BASE_URL}/api/applications`;
 const EXAMS_URL = `${API_BASE_URL}/api/exams`;
@@ -43,7 +53,7 @@ export async function getCurrentSession() {
 }
 
 export async function getServiceHealth() {
-  const response = await fetch(`${API_BASE_URL}/health`, {
+  const response = await fetch(API_HEALTH_URL, {
     credentials: "include",
     cache: "no-store",
   });
