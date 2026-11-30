@@ -39,18 +39,20 @@ const {
 
 const app = express();
 
-const allowedOrigins = (
-  process.env.CORS_ORIGINS ||
-  "http://localhost:5173,https://mydoc-k6h0.onrender.com"
-)
-  .split(",")
-  .map((origin) => origin.trim())
-  .filter(Boolean);
+const allowedOrigins = new Set([
+  ...(process.env.CORS_ORIGINS ||
+    "http://localhost:5173,https://mydoc-k6h0.onrender.com,https://mydoc-frontend.onrender.com"
+  )
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+  "https://mydoc-frontend.onrender.com",
+]);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || allowedOrigins.has(origin)) {
         return callback(null, true);
       }
 

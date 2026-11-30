@@ -1,15 +1,24 @@
 :root {
   color-scheme: light;
-  --mint-900: #07543e;
-  --mint-700: #087f5b;
-  --mint-800: #066849;
-  --mint-100: #e8f7f1;
-  --mint-200: #c8ebdb;
-  --mint-300: #a9dec8;
-  --mint-focus: #14966b;
-  --surface-page: #f6fbf8;
-  --surface-soft: #f7fcf9;
-  --border-soft: #e2eee8;
+  --mint-900: #123328;
+  --mint-700: #087a50;
+  --mint-800: #066541;
+  --mint-100: #e5f3eb;
+  --mint-200: #c8dfd2;
+  --mint-300: #9dc8ad;
+  --mint-focus: #18a56a;
+  --surface-page: #edf0ee;
+  --surface-soft: #f4f6f5;
+  --border-soft: #d9dfdc;
+  --ink-950: #173e27;
+  --ink-800: #285239;
+  --silver-700: #57615b;
+  --silver-500: #79827d;
+  --silver-300: #cbd1ce;
+  --silver-200: #dce1de;
+  --silver-100: #edf0ee;
+  --green-700: #087a50;
+  --green-600: #0d9660;
 }
 
 html,
@@ -347,4 +356,1910 @@ body,
   .login-button {
     min-height: 44px;
   }
+}
+
+/* Botanical glass treatment based on the supplied visual reference. */
+body {
+  isolation: isolate;
+  background: transparent;
+}
+
+body::before {
+  position: fixed;
+  z-index: -1;
+  inset: -5%;
+  content: "";
+  background-image: linear-gradient(180deg, #061c0e35, #03170d52),
+    url("./assets/leaf-canopy.jpg");
+  background-size: cover, cover;
+  background-position: center, 49% 50%;
+  background-repeat: no-repeat;
+  filter: saturate(1.08) brightness(.94);
+  transform: scale(1.045) translate3d(-.35%, 0, 0);
+  transform-origin: center;
+  will-change: transform, background-position;
+  animation: leaf-canopy-breeze 26s ease-in-out infinite alternate;
+}
+
+@keyframes leaf-canopy-breeze {
+  0% {
+    background-position: center, 48% 50%;
+    transform: scale(1.045) translate3d(-.55%, .15%, 0) rotate(-.12deg);
+    filter: saturate(1.04) brightness(.92);
+  }
+  100% {
+    background-position: center, 52% 49%;
+    transform: scale(1.075) translate3d(.55%, -.15%, 0) rotate(.12deg);
+    filter: saturate(1.13) brightness(1);
+  }
+}
+
+html,
+body,
+#root,
+.app-layout,
+.page-content,
+.doc-manager,
+.application-page,
+.login-page,
+.auth-loading {
+  background-color: transparent;
+}
+
+.top-navbar {
+  border-bottom-color: #d9f4e12e;
+  background: #0c1a14a8;
+  box-shadow: 0 8px 32px #06130c35;
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+}
+
+.workspace-layout,
+.doc-layout,
+.document-card,
+.folder-card,
+.people-panel,
+.doc-total,
+.application-page .upload-zone,
+.application-page .document-card,
+.login-card,
+.session-warning,
+.preview-modal,
+.form-modal,
+.doc-preview-modal,
+.doc-form-modal,
+.calendar-form-modal {
+  border-color: #ffffffa3;
+  background-color: #f8fbf8d9;
+  box-shadow: 0 18px 48px #06191024, inset 0 1px #ffffffb8;
+  backdrop-filter: blur(18px) saturate(132%);
+  -webkit-backdrop-filter: blur(18px) saturate(132%);
+}
+
+.user-sidebar,
+.people-panel {
+  background-color: #e6eee9bd;
+}
+
+.document-preview,
+.document-cover,
+.doc-preview-body,
+.doc-preview-modal .doc-preview-body {
+  background-color: #dfe9e3c9;
+}
+
+.doc-header h1,
+.application-page .page-header h1,
+.doc-header p,
+.application-page .page-header p {
+  color: #fff;
+  text-shadow: 0 2px 18px #071a10a6;
+}
+
+.doc-eyebrow,
+.application-page .eyebrow {
+  color: #c4f1d5;
+  text-shadow: 0 1px 10px #071a10aa;
+}
+
+.page-title,
+.page-description {
+  color: #fff;
+  text-shadow: 0 2px 18px #071a10a6;
+}
+
+.primary-button,
+.doc-primary-button,
+.login-button,
+.application-page .primary-button {
+  border-color: #62e3a0;
+  background: linear-gradient(130deg, #41d890, #11a666 72%, #08754b);
+  box-shadow: 0 7px 20px #087a5040, inset 0 1px #ffffff66;
+}
+
+.primary-button:hover,
+.doc-primary-button:hover,
+.login-button:hover,
+.application-page .primary-button:hover {
+  border-color: #9af0be;
+  background: linear-gradient(130deg, #58e7a1, #139f64 72%, #086d46);
+  box-shadow: 0 9px 25px #087a5050;
+}
+
+.secondary-button,
+.doc-secondary-button,
+.filter-button,
+.document-actions button,
+.person-file-actions button,
+.person-file-actions a,
+.application-page .document-actions button,
+.application-page .document-actions a {
+  border-color: #ffffffa6;
+  background: #f8fbf8b8;
+  box-shadow: inset 0 1px #fff;
+}
+
+.search-input,
+.form-input,
+.form-select,
+.form-textarea,
+.people-search,
+.doc-form-modal input,
+.calendar-form-group input,
+.calendar-form-group select,
+.calendar-form-group textarea,
+.password-input-wrapper {
+  background-color: #ffffffd9;
+  box-shadow: inset 0 1px 3px #1c33251a;
+}
+
+.storage-health-banner {
+  border-color: #f1d799;
+  background: #fff8e9e8;
+  box-shadow: 0 5px 18px #071a101a;
+  backdrop-filter: blur(16px);
+}
+
+.login-page {
+  background: transparent;
+}
+
+.login-card {
+  background-color: #f7faf7e8;
+  box-shadow: 0 25px 70px #06191045, inset 0 1px #ffffffd9;
+}
+
+.govexam-embedded {
+  background: transparent;
+}
+
+.govexam-embedded .sidebar {
+  border-right-color: #ffffff36;
+  background: #0d1b15c9;
+  box-shadow: 10px 0 40px #07170f21;
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+}
+
+.govexam-embedded .topbar {
+  border-bottom-color: #ffffff2d;
+  background: #101c16a6;
+  box-shadow: 0 8px 30px #07170f23;
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+
+.govexam-embedded .welcome-row h1 {
+  color: #fff;
+  text-shadow: 0 2px 20px #07190fb0;
+}
+
+.govexam-embedded .countdowns-heading h2,
+.govexam-embedded .countdowns-heading p,
+.govexam-embedded .countdowns-heading .eyebrow {
+  color: #f3fbf6;
+  text-shadow: 0 1px 14px #07190f88;
+}
+
+.govexam-embedded .exam-countdown {
+  border: 1px solid #ffffff62;
+  background: linear-gradient(116deg, #0d2119c9 0%, #17613dc7 56%, #0a7952c9 100%);
+  box-shadow: 0 18px 42px #061a102d, inset 0 1px #ffffff55;
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+}
+
+.govexam-embedded .calendar-panel,
+.govexam-embedded .agenda-panel,
+.govexam-embedded .exam-section,
+.govexam-embedded .stat-card,
+.govexam-embedded .countdowns-total,
+.govexam-embedded .mini-exam {
+  border-color: #ffffffa6;
+  background: #f7faf7df;
+  box-shadow: 0 16px 40px #071b1228, inset 0 1px #ffffffc7;
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+}
+
+.govexam-embedded .calendar-panel,
+.govexam-embedded .agenda-panel,
+.govexam-embedded .exam-section {
+  border-radius: 18px;
+}
+
+.govexam-embedded .weekday-row {
+  background: #e8efebc9;
+}
+
+.govexam-embedded .day-cell {
+  background: #ffffffa6;
+}
+
+.govexam-embedded .day-cell.is-today {
+  background: #ccefdcbf;
+}
+
+.govexam-embedded .day-cell:hover:not(:disabled) {
+  background: #e6f5eced;
+}
+
+.govexam-embedded .modal,
+.govexam-embedded .form-modal,
+.govexam-embedded .detail-modal,
+.govexam-embedded .preview-dialog {
+  border-color: #ffffffc7;
+  background: #f7faf7ed;
+  box-shadow: 0 28px 80px #06191055, inset 0 1px #fff;
+  backdrop-filter: blur(24px) saturate(130%);
+  -webkit-backdrop-filter: blur(24px) saturate(130%);
+}
+
+/* Light green surfaces and red hover feedback for action buttons. */
+.workspace-layout,
+.doc-layout,
+.document-card,
+.folder-card,
+.doc-total,
+.application-page .upload-zone,
+.application-page .document-card,
+.login-card,
+.session-warning,
+.preview-modal,
+.form-modal,
+.doc-preview-modal,
+.doc-form-modal,
+.calendar-form-modal,
+.govexam-embedded .calendar-panel,
+.govexam-embedded .agenda-panel,
+.govexam-embedded .exam-section,
+.govexam-embedded .stat-card,
+.govexam-embedded .countdowns-total,
+.govexam-embedded .mini-exam,
+.govexam-embedded .modal,
+.govexam-embedded .form-modal,
+.govexam-embedded .detail-modal,
+.govexam-embedded .preview-dialog {
+  border-color: #c8e8cc;
+  background-color: #eaf7eced;
+  box-shadow: 0 16px 42px #061c102b, inset 0 1px #ffffffc9;
+}
+
+.people-panel,
+.user-sidebar {
+  border-color: #c5e2ca;
+  background-color: #dff1e2df;
+}
+
+.document-preview,
+.document-cover,
+.doc-preview-body,
+.doc-preview-modal .doc-preview-body,
+.govexam-embedded .day-cell,
+.govexam-embedded .weekday-row {
+  background-color: #e3f3e5e8;
+}
+
+.govexam-embedded .day-cell.is-today {
+  background-color: #bfe9c7f2;
+  box-shadow: inset 0 0 0 2px #35a75b;
+}
+
+.govexam-embedded .day-cell:hover:not(:disabled) {
+  background-color: #d6f0d9;
+}
+
+.govexam-embedded .exam-countdown,
+.govexam-embedded .countdown-card {
+  border: 1px solid #b8e3c0;
+  background: linear-gradient(130deg, #edfaeeed, #d6f1dced 68%, #c4eacded);
+  box-shadow: 0 16px 38px #061c1025, inset 0 1px #ffffffd9;
+  color: #173b24;
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+}
+
+.govexam-embedded .countdown-label,
+.govexam-embedded .countdown-live,
+.govexam-embedded .exam-subtitle,
+.govexam-embedded .exam-subtitle span,
+.govexam-embedded .countdown-meta span,
+.govexam-embedded .countdown-foot > span,
+.govexam-embedded .countdown-foot button,
+.govexam-embedded .timer-part span {
+  color: #356344;
+}
+
+.govexam-embedded .countdown-main h2,
+.govexam-embedded .timer-part strong {
+  color: #173b24;
+}
+
+.govexam-embedded .countdown-live i {
+  background: #24a957;
+  box-shadow: 0 0 0 3px #24a95725;
+}
+
+.govexam-embedded .timer-part {
+  border-color: #add8b5;
+  background: #ffffff9c;
+}
+
+.govexam-embedded .countdown-foot {
+  border-top-color: #b8dabb;
+}
+
+.govexam-embedded .exam-countdown .countdown-foot .status-applied {
+  background: #ccebd3;
+  color: #245d34;
+}
+
+.govexam-embedded .exam-countdown .countdown-foot .status-admit {
+  background: #dbe8f8;
+  color: #365d8e;
+}
+
+.govexam-embedded .exam-countdown .countdown-foot .status-completed {
+  background: #ece2f7;
+  color: #68468d;
+}
+
+.govexam-embedded .exam-countdown .countdown-foot .status-result {
+  background: #fff0cf;
+  color: #80571d;
+}
+
+.primary-button,
+.secondary-button,
+.doc-primary-button,
+.doc-secondary-button,
+.login-button,
+.logout-button,
+.new-user-button,
+.filter-button,
+.calendar-add-small,
+.calendar-arrow,
+.today-button,
+.document-actions button,
+.person-file-actions button,
+.person-file-actions a,
+.application-page .document-actions button,
+.application-page .document-actions a,
+.govexam-embedded .primary-button,
+.govexam-embedded .secondary-button,
+.govexam-embedded .today-button,
+.govexam-embedded .icon-button,
+.govexam-embedded .round-control,
+.govexam-embedded .modal-close,
+.govexam-embedded .filter-tabs button,
+.govexam-embedded .row-actions button,
+.govexam-embedded .row-open,
+.govexam-embedded .mini-exam,
+.govexam-embedded .mobile-menu,
+.govexam-embedded .countdown-foot button,
+.govexam-embedded .light-button {
+  border: 1px solid #93d79e;
+  background: linear-gradient(135deg, #d9f6dc, #b7eabf);
+  color: #194b29;
+  box-shadow: inset 0 1px #ffffffc9, 0 4px 12px #125a2514;
+  transition: background .18s ease, border-color .18s ease, color .18s ease,
+    box-shadow .18s ease, transform .18s ease;
+}
+
+.primary-button:hover,
+.secondary-button:hover,
+.doc-primary-button:hover,
+.doc-secondary-button:hover,
+.login-button:hover,
+.logout-button:hover,
+.new-user-button:hover,
+.filter-button:hover,
+.calendar-add-small:hover,
+.calendar-arrow:hover,
+.today-button:hover,
+.document-actions button:hover,
+.person-file-actions button:hover,
+.person-file-actions a:hover,
+.application-page .document-actions button:hover,
+.application-page .document-actions a:hover,
+.govexam-embedded .primary-button:hover,
+.govexam-embedded .secondary-button:hover,
+.govexam-embedded .today-button:hover,
+.govexam-embedded .icon-button:hover,
+.govexam-embedded .round-control:hover,
+.govexam-embedded .modal-close:hover,
+.govexam-embedded .filter-tabs button:hover,
+.govexam-embedded .row-actions button:hover,
+.govexam-embedded .row-open:hover,
+.govexam-embedded .mini-exam:hover,
+.govexam-embedded .mobile-menu:hover,
+.govexam-embedded .countdown-foot button:hover,
+.folder-card:hover,
+.govexam-embedded .light-button:hover {
+  border-color: #ca3548;
+  background: linear-gradient(135deg, #ee6470, #d83d50);
+  color: #fff;
+  box-shadow: 0 7px 18px #b5283e4d, inset 0 1px #ffffff70;
+  transform: translateY(-1px);
+}
+
+.app-layout button:not(.day-cell):not(.calendar-day):not(.danger-button):not(.delete-button):not(.person-remove-btn):not(.schedule-delete):not(.remove-file):not(.delete-link) {
+  border-color: #93d79e;
+  background: linear-gradient(135deg, #d9f6dc, #b7eabf);
+  color: #194b29;
+  box-shadow: inset 0 1px #ffffffc9, 0 4px 12px #125a2514;
+}
+
+.app-layout button:not(.day-cell):not(.calendar-day):not(.danger-button):not(.delete-button):not(.person-remove-btn):not(.schedule-delete):not(.remove-file):not(.delete-link):hover:not(:disabled) {
+  border-color: #ca3548;
+  background: linear-gradient(135deg, #ee6470, #d83d50);
+  color: #fff;
+  box-shadow: 0 7px 18px #b5283e4d, inset 0 1px #ffffff70;
+  transform: translateY(-1px);
+}
+
+.danger-button,
+.delete-button,
+.person-remove-btn,
+.schedule-delete,
+.govexam-embedded .delete-link,
+.govexam-embedded .remove-file {
+  border-color: #e7a3aa;
+  background: #fff0f1;
+  color: #b42335;
+}
+
+.danger-button:hover,
+.delete-button:hover,
+.person-remove-btn:hover,
+.schedule-delete:hover,
+.govexam-embedded .delete-link:hover,
+.govexam-embedded .remove-file:hover {
+  border-color: #b91e35;
+  background: #c92e43;
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+    background-position: center, center;
+    transform: scale(1.04);
+    will-change: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Forest green replaces the remaining charcoal surfaces. */
+body::before {
+  background-image: linear-gradient(180deg, #1b783f4d, #0c633c5c),
+    url("./assets/leaf-canopy.jpg");
+}
+
+.top-navbar {
+  border-bottom-color: #79ba8a70;
+  background: #105431e8;
+  box-shadow: 0 8px 32px #16552f40;
+}
+
+.brand {
+  color: #f5fff6;
+}
+
+.top-navbar .nav-link {
+  color: #e0f4e4;
+}
+
+.top-navbar .nav-link:hover {
+  background: #ffffff20;
+  color: #fff;
+}
+
+.top-navbar .nav-link.active {
+  border-color: #b1e7b7;
+  background: linear-gradient(125deg, #c9f1ca, #a9e5b1);
+  color: #15532e;
+  box-shadow: 0 4px 14px #0c482a42;
+}
+
+.navbar-status {
+  border-color: #84bd8c;
+  background: #1a6840;
+  color: #effaf0;
+}
+
+.navbar-status.has-warning {
+  border-color: #d4b36b;
+  background: #6b6233;
+}
+
+.service-state {
+  color: #d4ecd9;
+}
+
+.service-indicator.ready .service-state {
+  color: #c5f4cc;
+}
+
+.govexam-embedded .sidebar {
+  border-right-color: #8bc3936b;
+  background: #105632ed;
+  box-shadow: 10px 0 40px #14512d40;
+}
+
+.govexam-embedded .topbar {
+  border-bottom-color: #8bc3936b;
+  background: #145d38e8;
+  box-shadow: 0 8px 30px #14512d38;
+}
+
+.govexam-embedded .brand-name,
+.govexam-embedded .privacy-card strong,
+.govexam-embedded .profile-text strong,
+.govexam-embedded .workspace-label,
+.govexam-embedded .brand-name span,
+.govexam-embedded .profile-text span,
+.govexam-embedded .muted-icon,
+.govexam-embedded .breadcrumb,
+.govexam-embedded .today-label,
+.govexam-embedded .breadcrumb strong {
+  color: #effaf0;
+}
+
+.govexam-embedded .nav-link {
+  color: #d9f0de;
+}
+
+.govexam-embedded .nav-link:hover {
+  background: #ffffff20;
+  color: #fff;
+}
+
+.govexam-embedded .nav-link.active {
+  background: linear-gradient(125deg, #c9f1ca, #a9e5b1);
+  color: #15532e;
+}
+
+.govexam-embedded .nav-count {
+  background: #2c7950;
+  color: #e4f6e7;
+}
+
+.govexam-embedded .privacy-card {
+  border-color: #7fbd88;
+  background: #1b7044;
+  color: #d0f4d4;
+}
+
+.govexam-embedded .privacy-card p {
+  color: #dbf0de;
+}
+
+.govexam-embedded .profile-row {
+  border-top-color: #7ab3847a;
+}
+
+.govexam-embedded .avatar {
+  background: #328353;
+  color: #f1fff2;
+}
+
+.doc-header h1,
+.application-page .page-header h1,
+.page-title,
+.doc-header p,
+.application-page .page-header p,
+.page-description,
+.doc-eyebrow,
+.application-page .eyebrow {
+  color: #f3fff4;
+  text-shadow: 0 2px 18px #164b2e66;
+}
+
+.govexam-embedded .welcome-row h1,
+.govexam-embedded .countdowns-heading h2,
+.govexam-embedded .countdowns-heading p,
+.govexam-embedded .countdowns-heading .eyebrow {
+  color: #f4fff4;
+  text-shadow: 0 2px 18px #164b2e66;
+}
+
+.workspace-layout,
+.doc-layout,
+.document-card,
+.folder-card,
+.doc-total,
+.application-page .upload-zone,
+.application-page .document-card,
+.login-card,
+.session-warning,
+.preview-modal,
+.form-modal,
+.doc-preview-modal,
+.doc-form-modal,
+.calendar-form-modal,
+.govexam-embedded .calendar-panel,
+.govexam-embedded .agenda-panel,
+.govexam-embedded .exam-section,
+.govexam-embedded .stat-card,
+.govexam-embedded .countdowns-total,
+.govexam-embedded .mini-exam,
+.govexam-embedded .modal,
+.govexam-embedded .form-modal,
+.govexam-embedded .detail-modal,
+.govexam-embedded .preview-dialog {
+  box-shadow: 0 16px 42px #28653b24, inset 0 1px #ffffffc9;
+}
+
+.login-card {
+  background-color: #eaf7eced;
+}
+
+.session-warning-backdrop,
+.govexam-embedded .modal-backdrop,
+.doc-preview-backdrop {
+  background: #14543165;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+@media (max-width: 650px) {
+  .top-navbar {
+    background: #105431f5;
+  }
+
+  .top-nav-links {
+    border-top-color: #8bc3936b;
+    background: #105431f5;
+  }
+}
+
+@media (max-width: 650px) {
+  .top-navbar {
+    background: #0c1a14e8;
+  }
+
+  .top-nav-links {
+    border-top-color: #ffffff2d;
+    background: #0c1a14e8;
+    backdrop-filter: blur(20px);
+  }
+
+  .doc-header h1,
+  .application-page .page-header h1 {
+    text-shadow: 0 2px 14px #071a10c4;
+  }
+}
+
+/* Green, silver, and charcoal theme shared across DocSpace pages. */
+html,
+body,
+#root,
+.app-layout,
+.page-content,
+.login-page,
+.auth-loading {
+  background-color: var(--surface-page);
+  color: var(--ink-950);
+}
+
+.top-navbar {
+  border-bottom-color: #26332c;
+  background: linear-gradient(105deg, #111815 0%, #202b25 100%);
+  box-shadow: 0 5px 22px #1019141a;
+  color: #f4f7f5;
+}
+
+.brand {
+  color: #f4f7f5;
+}
+
+.brand-icon,
+.login-logo {
+  border-color: #31a978;
+  background: linear-gradient(145deg, #20a66c, #086c47);
+  color: #fff;
+  box-shadow: 0 5px 14px #087a5035;
+}
+
+.nav-link {
+  color: #c1cbc5;
+}
+
+.nav-link:hover {
+  background: #ffffff12;
+  color: #fff;
+}
+
+.nav-link.active {
+  border-color: #299b6b;
+  background: linear-gradient(120deg, #167a52, #0d6040);
+  color: #fff;
+  box-shadow: 0 4px 12px #061b1033;
+}
+
+.navbar-status {
+  border-color: #3a4941;
+  background: #202b25;
+  color: #e0e7e3;
+}
+
+.navbar-status.has-warning {
+  border-color: #9b7134;
+  background: #3a3020;
+}
+
+.service-state {
+  color: #a9b5ae;
+}
+
+.service-indicator.ready .service-state {
+  color: #8fe0b4;
+}
+
+.service-indicator.ready .status-dot,
+.status-dot {
+  background: #25bb78;
+  box-shadow: 0 0 8px #25bb7850;
+}
+
+.logout-button {
+  border-color: #506057;
+  background: #2d3932;
+  color: #eff5f1;
+}
+
+.logout-button:hover {
+  border-color: #67bc91;
+  background: #35483d;
+}
+
+.page-title,
+.application-page .page-header h1,
+.doc-header h1,
+.calendar-page .page-header h1,
+.document-name,
+.folder-card h3,
+.login-card h1 {
+  color: var(--ink-950);
+}
+
+.page-description,
+.application-page .page-header p,
+.content-toolbar p,
+.doc-header p,
+.document-meta {
+  color: var(--silver-700);
+}
+
+.workspace-layout,
+.document-card,
+.folder-card,
+.login-card,
+.session-warning,
+.preview-modal,
+.form-modal,
+.doc-preview-modal,
+.doc-form-modal,
+.calendar-form-modal,
+.application-page .upload-zone,
+.application-page .document-card {
+  border-color: var(--silver-200);
+  background-color: #fff;
+  box-shadow: 0 8px 24px #17231c0a;
+}
+
+.user-sidebar,
+.people-panel,
+.document-preview,
+.document-cover,
+.doc-preview-body,
+.doc-preview-modal .doc-preview-body {
+  border-color: var(--silver-200);
+  background-color: var(--silver-100);
+}
+
+.sidebar-heading,
+.doc-total span,
+.document-meta,
+.application-page .page-header p {
+  color: var(--silver-500);
+}
+
+.user-item,
+.secondary-button,
+.document-actions button,
+.person-file-actions button,
+.person-file-actions a,
+.application-page .document-actions button,
+.application-page .document-actions a,
+.doc-secondary-button,
+.filter-button {
+  border-color: var(--silver-200);
+  color: var(--silver-700);
+}
+
+.user-item:hover,
+.secondary-button:hover,
+.document-actions button:hover,
+.person-file-actions button:hover,
+.person-file-actions a:hover,
+.application-page .document-actions button:hover,
+.application-page .document-actions a:hover,
+.doc-secondary-button:hover,
+.filter-button:hover {
+  border-color: var(--mint-300);
+  background: #e8f3ec;
+  color: var(--mint-900);
+}
+
+.user-item.active,
+.person-box.selected,
+.filter-button.active,
+.nav-link.active,
+.calendar-day.selected {
+  border-color: #8ebda0;
+  background: #e0f0e6;
+  color: #086544;
+}
+
+.user-item.active .user-avatar,
+.person-box.selected .person-avatar,
+.selected-person-avatar {
+  background: #cce5d5;
+  color: #075c3c;
+}
+
+.primary-button,
+.doc-primary-button,
+.login-button,
+.application-page .primary-button,
+.calendar-day.today .calendar-day-number {
+  border-color: #087a50;
+  background: linear-gradient(130deg, #15945e, #087047);
+  color: #fff;
+  box-shadow: 0 5px 14px #087a5025;
+}
+
+.primary-button:hover,
+.doc-primary-button:hover,
+.login-button:hover,
+.application-page .primary-button:hover {
+  border-color: #075b3b;
+  background: linear-gradient(130deg, #0d8050, #075c3b);
+}
+
+.doc-eyebrow,
+.calendar-eyebrow,
+.eyebrow,
+.login-eyebrow,
+.password-toggle,
+.doc-breadcrumbs button,
+.person-arrow,
+.schedule-event-actions button,
+.upcoming-event:hover .upcoming-event-details strong,
+.application-page .upload-symbol,
+.doc-file-icon,
+.file-icon.word,
+.folder-icon {
+  color: var(--green-700);
+}
+
+.doc-file-icon,
+.file-icon.word,
+.file-icon.excel,
+.doc-file-icon.excel,
+.folder-icon,
+.doc-upload-icon,
+.application-page .upload-symbol {
+  background-color: var(--mint-100);
+}
+
+.new-user-button,
+.doc-dropzone.active,
+.application-page .upload-zone.dragging {
+  border-color: var(--mint-300);
+  background: #eef7f1;
+  color: var(--green-700);
+}
+
+.new-user-button:hover {
+  border-color: var(--mint-focus);
+  background: #e1f1e7;
+}
+
+.form-input,
+.form-select,
+.form-textarea,
+.search-input,
+.people-search,
+.doc-form-modal input,
+.calendar-form-group input,
+.calendar-form-group select,
+.calendar-form-group textarea,
+.password-input-wrapper {
+  border-color: var(--silver-300);
+  background-color: #fff;
+}
+
+.search-input:focus,
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus,
+.people-search:focus,
+.doc-form-modal input:focus,
+.calendar-form-group input:focus,
+.calendar-form-group select:focus,
+.calendar-form-group textarea:focus,
+.password-input-wrapper:focus-within {
+  border-color: var(--mint-focus);
+  box-shadow: 0 0 0 3px #18a56a20;
+}
+
+.remember-device input {
+  accent-color: var(--green-700);
+}
+
+.calendar-day:hover,
+.calendar-add-small:hover,
+.calendar-arrow:hover {
+  border-color: var(--mint-300);
+  background: #e9f3ec;
+}
+
+.calendar-event.event-other,
+.day-schedule-event.event-other,
+.schedule-type-label.event-other {
+  border-color: #bddbc8;
+  background: #e5f3eb;
+  color: #087a50;
+}
+
+.storage-health-banner {
+  border-color: #e1c98d;
+  background: #fff7e6;
+  color: #684d1f;
+}
+
+.login-page {
+  background:
+    radial-gradient(ellipse at 14% 16%, #d4e9dc 0, transparent 34%),
+    radial-gradient(ellipse at 87% 88%, #d8ddda 0, transparent 35%),
+    #edf0ee;
+}
+
+.login-card {
+  border-color: #d8dfdb;
+  box-shadow: 0 24px 60px #111a1420;
+}
+
+.govexam-embedded {
+  background: #edf0ee;
+  color: #151b17;
+}
+
+.govexam-embedded .sidebar {
+  border-right-color: #2d3b33;
+  background: linear-gradient(180deg, #151d18, #202b25);
+  color: #f0f5f2;
+}
+
+.govexam-embedded .brand-name,
+.govexam-embedded .privacy-card strong,
+.govexam-embedded .profile-text strong {
+  color: #f0f5f2;
+}
+
+.govexam-embedded .brand-name span,
+.govexam-embedded .workspace-label,
+.govexam-embedded .profile-text span,
+.govexam-embedded .muted-icon {
+  color: #a4b2a9;
+}
+
+.govexam-embedded .brand-mark {
+  background: linear-gradient(140deg, #21a56b, #08724b);
+  color: #fff;
+  box-shadow: 0 5px 15px #0ca06245;
+}
+
+.govexam-embedded .nav-link {
+  color: #c0cbc4;
+}
+
+.govexam-embedded .nav-link:hover {
+  background: #ffffff12;
+  color: #fff;
+}
+
+.govexam-embedded .nav-link.active {
+  background: linear-gradient(120deg, #187d53, #0d603e);
+  color: #fff;
+}
+
+.top-navbar .nav-link.active {
+  border-color: #299b6b;
+  background: linear-gradient(120deg, #187d53, #0d603e);
+  color: #fff;
+}
+
+.govexam-embedded .nav-count {
+  background: #303c35;
+  color: #bdc9c1;
+}
+
+.govexam-embedded .privacy-card {
+  border-color: #385346;
+  background: #26392e;
+  color: #8ce0b0;
+}
+
+.govexam-embedded .privacy-card p {
+  color: #b0c0b5;
+}
+
+.govexam-embedded .profile-row {
+  border-top-color: #39463e;
+}
+
+.govexam-embedded .avatar {
+  background: #31523f;
+  color: #c9f0d7;
+}
+
+.govexam-embedded .topbar {
+  border-bottom-color: #2a362f;
+  background: #18211c;
+}
+
+.govexam-embedded .breadcrumb,
+.govexam-embedded .today-label {
+  color: #b0bcb5;
+}
+
+.govexam-embedded .breadcrumb strong {
+  color: #f0f5f2;
+}
+
+.govexam-embedded .welcome-row h1,
+.govexam-embedded .countdowns-heading h2,
+.govexam-embedded .section-heading h2,
+.govexam-embedded .list-heading h2,
+.govexam-embedded .agenda-heading h2 {
+  color: #151b17;
+}
+
+.govexam-embedded .exam-countdown {
+  background: linear-gradient(115deg, #111b16 0%, #164a34 54%, #087a50 100%);
+  box-shadow: 0 14px 32px #0b4b3028;
+}
+
+.govexam-embedded .timer-part {
+  border: 1px solid #ffffff1c;
+  background: #ffffff16;
+}
+
+.govexam-embedded .calendar-panel,
+.govexam-embedded .agenda-panel,
+.govexam-embedded .exam-section,
+.govexam-embedded .stat-card {
+  border-color: #d7dfda;
+  background: #fff;
+  box-shadow: 0 7px 22px #14231a0c;
+}
+
+.govexam-embedded .weekday-row {
+  background: #e9eeeb;
+}
+
+.govexam-embedded .day-cell.is-today {
+  background: #e2f2e8;
+  box-shadow: inset 0 0 0 2px #32a56c;
+}
+
+.govexam-embedded .day-cell:hover:not(:disabled) {
+  background: #f0f7f2;
+  box-shadow: inset 0 0 0 2px #a6d2b5;
+}
+
+.govexam-embedded .event-pill.exam,
+.govexam-embedded .legend-exam {
+  background: #168454;
+  color: #fff;
+}
+
+.govexam-embedded .event-pill.admit,
+.govexam-embedded .legend-admit {
+  background: #547bb8;
+  color: #fff;
+}
+
+.govexam-embedded .event-pill.deadline,
+.govexam-embedded .legend-deadline {
+  background: #bd7a28;
+  color: #fff;
+}
+
+.govexam-embedded .agenda-date.admit {
+  background: #e5ebf6;
+  color: #45659b;
+}
+
+.govexam-embedded .agenda-date.deadline {
+  background: #fbefdd;
+  color: #a66820;
+}
+
+.govexam-embedded .today-button,
+.govexam-embedded .primary-button {
+  border-color: #087a50;
+  background: linear-gradient(125deg, #15945e, #087047);
+  color: #fff;
+}
+
+.govexam-embedded .today-button:hover,
+.govexam-embedded .primary-button:hover {
+  background: linear-gradient(125deg, #0d8050, #075c3b);
+}
+
+.govexam-embedded .secondary-button,
+.govexam-embedded .icon-button,
+.govexam-embedded .round-control,
+.govexam-embedded .modal-close {
+  border-color: #d1d8d4;
+  background: #f7f8f7;
+  color: #46544b;
+}
+
+.govexam-embedded .modal,
+.govexam-embedded .form-modal,
+.govexam-embedded .detail-modal,
+.govexam-embedded .preview-dialog {
+  border-color: #cfd7d2;
+  background: #fff;
+}
+
+.govexam-embedded .modal-header,
+.govexam-embedded .preview-head {
+  border-bottom-color: #e0e5e2;
+  background: #f2f4f3;
+}
+
+.govexam-embedded .form-field input:focus,
+.govexam-embedded .select-wrap select:focus,
+.govexam-embedded .searchbox:focus-within {
+  border-color: #18a56a;
+  box-shadow: 0 0 0 3px #18a56a20;
+}
+
+@media (max-width: 650px) {
+  .top-navbar {
+    background: #151d18;
+  }
+
+  .top-nav-links {
+    background: #1b251f;
+  }
+}
+
+/* Restored green, silver, and charcoal palette with the requested light-green controls. */
+body::before {
+  background-image: linear-gradient(180deg, #25814142, #17653755),
+    url("./assets/leaf-canopy.jpg");
+  filter: saturate(1.12) brightness(1.02);
+}
+
+.top-navbar {
+  border-bottom-color: #526058;
+  background: linear-gradient(105deg, #111815f2, #202b25f0);
+  box-shadow: 0 8px 32px #07130d45;
+}
+
+.top-navbar .nav-link {
+  color: #e4f5e6;
+}
+
+.top-navbar .nav-link:hover {
+  background: #ffffff20;
+  color: #fff;
+}
+
+.top-navbar .nav-link.active {
+  border-color: #299b6b;
+  background: linear-gradient(120deg, #187d53, #0d603e);
+  color: #fff;
+}
+
+.navbar-status {
+  border-color: #3a4941;
+  background: #202b25;
+  color: #e0e7e3;
+}
+
+.navbar-status.has-warning {
+  border-color: #9b7134;
+  background: #3a3020;
+}
+
+.govexam-embedded .sidebar {
+  border-right-color: #39463e;
+  background: linear-gradient(180deg, #151d18ed, #202b25ed);
+  box-shadow: 10px 0 40px #07170f40;
+}
+
+.govexam-embedded .sidebar.mobile-open {
+  background: #151d18fa;
+  box-shadow: 10px 0 40px #07170f55;
+}
+
+.govexam-embedded .mobile-scrim {
+  background: #101a1470;
+}
+
+.govexam-embedded .topbar {
+  border-bottom-color: #2a362f;
+  background: #18211ced;
+  box-shadow: 0 8px 30px #07170f35;
+}
+
+.govexam-embedded .brand-name,
+.govexam-embedded .privacy-card strong,
+.govexam-embedded .profile-text strong,
+.govexam-embedded .workspace-label,
+.govexam-embedded .brand-name span,
+.govexam-embedded .profile-text span,
+.govexam-embedded .muted-icon,
+.govexam-embedded .breadcrumb,
+.govexam-embedded .today-label,
+.govexam-embedded .breadcrumb strong {
+  color: #f1fbf2;
+}
+
+.govexam-embedded .nav-link {
+  color: #dcf2df;
+}
+
+.govexam-embedded .nav-link.active {
+  background: linear-gradient(120deg, #187d53, #0d603e);
+  color: #fff;
+}
+
+.govexam-embedded .privacy-card {
+  border-color: #385346;
+  background: #26392e;
+  color: #8ce0b0;
+}
+
+.govexam-embedded .privacy-card p {
+  color: #b0c0b5;
+}
+
+.doc-header h1,
+.application-page .page-header h1,
+.page-title,
+.doc-header p,
+.application-page .page-header p,
+.page-description,
+.doc-eyebrow,
+.application-page .eyebrow,
+.govexam-embedded .welcome-row h1,
+.govexam-embedded .countdowns-heading h2,
+.govexam-embedded .countdowns-heading p,
+.govexam-embedded .countdowns-heading .eyebrow {
+  color: #f4fff4;
+  text-shadow: 0 2px 18px #28653b80;
+}
+
+body,
+.app-layout,
+.govexam-embedded {
+  color: #214b2e;
+}
+
+.document-name,
+.folder-card h3,
+.login-card h1,
+.govexam-embedded .section-heading h2,
+.govexam-embedded .list-heading h2,
+.govexam-embedded .agenda-heading h2,
+.govexam-embedded .countdown-main h2,
+.govexam-embedded .timer-part strong {
+  color: #173f28;
+}
+
+.govexam-embedded .countdown-card.exam-passed {
+  border-color: #b8e3c0;
+  background: linear-gradient(130deg, #edf9eeed, #d6f1dced 68%, #c4eacded);
+  color: #173f28;
+}
+
+.govexam-embedded .exam-passed .countdown-label,
+.govexam-embedded .exam-passed .countdown-live,
+.govexam-embedded .exam-passed .countdown-main h2,
+.govexam-embedded .exam-passed .exam-subtitle,
+.govexam-embedded .exam-passed .countdown-meta span,
+.govexam-embedded .exam-passed .countdown-foot > span,
+.govexam-embedded .exam-passed .countdown-foot button,
+.govexam-embedded .exam-passed .timer-part strong,
+.govexam-embedded .exam-passed .timer-part span {
+  color: #315e3d;
+}
+
+.govexam-embedded .exam-passed .timer-part {
+  border-color: #add8b5;
+  background: #ffffff9c;
+}
+
+.workspace-layout,
+.doc-layout,
+.document-card,
+.folder-card,
+.doc-total,
+.application-page .upload-zone,
+.application-page .document-card,
+.login-card,
+.session-warning,
+.preview-modal,
+.form-modal,
+.doc-preview-modal,
+.doc-form-modal,
+.calendar-form-modal,
+.govexam-embedded .calendar-panel,
+.govexam-embedded .agenda-panel,
+.govexam-embedded .exam-section,
+.govexam-embedded .stat-card,
+.govexam-embedded .countdowns-total,
+.govexam-embedded .mini-exam,
+.govexam-embedded .modal,
+.govexam-embedded .form-modal,
+.govexam-embedded .detail-modal,
+.govexam-embedded .preview-dialog {
+  border-color: #c7e7cc;
+  background-color: #eaf7eced;
+  box-shadow: 0 16px 42px #28653b2b, inset 0 1px #ffffffc9;
+}
+
+.session-warning-backdrop,
+.govexam-embedded .modal-backdrop,
+.doc-preview-backdrop {
+  background: #101a1480;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.doc-manager,
+.application-page,
+.workspace-main {
+  color: #214b2e;
+}
+
+.people-panel-heading h2,
+.selected-person-title h2,
+.person-files-heading h2,
+.doc-toolbar h2,
+.application-page .content-toolbar h2,
+.application-page .document-name,
+.login-card label,
+.application-page label,
+.doc-form-modal label,
+.calendar-form-group label {
+  color: #245237;
+}
+
+input,
+select,
+textarea {
+  color: #214b2e;
+}
+
+@media (max-width: 650px) {
+  .top-navbar,
+  .top-nav-links {
+    background: #111815f5;
+  }
+}
+
+/* Nexus-inspired palette: deep teal, Hexagon green, cyan, and soft silver. */
+:root {
+  --mint-900: #005072;
+  --mint-700: #509e2f;
+  --mint-800: #3a6e2b;
+  --mint-100: #e2fad5;
+  --mint-200: #c2ecb6;
+  --mint-300: #9edb8b;
+  --mint-focus: #0097ba;
+  --surface-page: #f6f6f6;
+  --surface-soft: #f1f3f4;
+  --border-soft: #e6eaf0;
+  --ink-950: #121623;
+  --ink-800: #333436;
+  --silver-700: #545559;
+  --silver-500: #646e78;
+  --silver-300: #c9d0d6;
+  --silver-200: #e6eaf0;
+  --silver-100: #f6f6f6;
+  --green-700: #509e2f;
+  --green-600: #6dbd55;
+}
+
+body::before {
+  background-image: linear-gradient(180deg, #00507236, #003f5a52),
+    url("./assets/leaf-canopy.jpg");
+  filter: saturate(1.06) brightness(.98);
+}
+
+body,
+.app-layout,
+.govexam-embedded,
+.doc-manager,
+.application-page,
+.workspace-main {
+  color: #121623;
+}
+
+.top-navbar {
+  border-bottom-color: #00507270;
+  background: #005072ed;
+  box-shadow: 0 8px 30px #00507230;
+}
+
+.brand {
+  color: #fff;
+}
+
+.brand-icon,
+.login-logo {
+  border-color: #4ab5ce;
+  background: linear-gradient(145deg, #0097ba, #005072);
+  color: #fff;
+  box-shadow: 0 5px 15px #00507230;
+}
+
+.top-navbar .nav-link {
+  color: #e1f3ff;
+}
+
+.top-navbar .nav-link:hover {
+  background: #ffffff1f;
+  color: #fff;
+}
+
+.top-navbar .nav-link.active {
+  border-color: #6dbd55;
+  background: #509e2f;
+  color: #fff;
+}
+
+.navbar-status {
+  border-color: #4ab5ce;
+  background: #004454;
+  color: #fff;
+}
+
+.navbar-status.has-warning {
+  border-color: #e1b366;
+  background: #665322;
+}
+
+.service-state,
+.service-indicator.ready .service-state {
+  color: #d0ebf1;
+}
+
+.govexam-embedded .sidebar {
+  border-right-color: #004454;
+  background: #005072f2;
+  box-shadow: 10px 0 36px #00507230;
+}
+
+.govexam-embedded .sidebar.mobile-open {
+  background: #005072fa;
+  box-shadow: 10px 0 36px #00507245;
+}
+
+.govexam-embedded .mobile-scrim {
+  background: #00507278;
+}
+
+.govexam-embedded .topbar {
+  border-bottom-color: #00507242;
+  background: #005072e8;
+  box-shadow: 0 7px 26px #00507224;
+}
+
+.govexam-embedded .brand-name,
+.govexam-embedded .brand-name span,
+.govexam-embedded .workspace-label,
+.govexam-embedded .profile-text strong,
+.govexam-embedded .profile-text span,
+.govexam-embedded .muted-icon,
+.govexam-embedded .breadcrumb,
+.govexam-embedded .breadcrumb strong,
+.govexam-embedded .today-label {
+  color: #fff;
+}
+
+.govexam-embedded .brand-mark {
+  background: #e1f3ff;
+  color: #005072;
+}
+
+.govexam-embedded .nav-link {
+  color: #d0ebf1;
+}
+
+.govexam-embedded .nav-link:hover {
+  background: #ffffff1f;
+  color: #fff;
+}
+
+.govexam-embedded .nav-link.active {
+  background: #509e2f;
+  color: #fff;
+}
+
+.govexam-embedded .nav-count {
+  background: #004454;
+  color: #d0ebf1;
+}
+
+.govexam-embedded .privacy-card {
+  border-color: #4ab5ce;
+  background: #004454;
+  color: #d0ebf1;
+}
+
+.govexam-embedded .privacy-card strong,
+.govexam-embedded .privacy-card p {
+  color: #e1f3ff;
+}
+
+.doc-header h1,
+.application-page .page-header h1,
+.page-title,
+.doc-header p,
+.application-page .page-header p,
+.page-description,
+.doc-eyebrow,
+.application-page .eyebrow,
+.govexam-embedded .welcome-row h1,
+.govexam-embedded .countdowns-heading h2,
+.govexam-embedded .countdowns-heading p,
+.govexam-embedded .countdowns-heading .eyebrow {
+  color: #fff;
+  text-shadow: 0 2px 18px #00507290;
+}
+
+.document-name,
+.folder-card h3,
+.login-card h1,
+.people-panel-heading h2,
+.selected-person-title h2,
+.person-files-heading h2,
+.doc-toolbar h2,
+.application-page .content-toolbar h2,
+.application-page .document-name,
+.login-card label,
+.application-page label,
+.doc-form-modal label,
+.calendar-form-group label,
+.govexam-embedded .section-heading h2,
+.govexam-embedded .list-heading h2,
+.govexam-embedded .agenda-heading h2,
+.govexam-embedded .countdown-main h2,
+.govexam-embedded .timer-part strong {
+  color: #005072;
+}
+
+.workspace-layout,
+.doc-layout,
+.document-card,
+.folder-card,
+.doc-total,
+.application-page .upload-zone,
+.application-page .document-card,
+.login-card,
+.session-warning,
+.preview-modal,
+.form-modal,
+.doc-preview-modal,
+.doc-form-modal,
+.calendar-form-modal,
+.govexam-embedded .calendar-panel,
+.govexam-embedded .agenda-panel,
+.govexam-embedded .exam-section,
+.govexam-embedded .stat-card,
+.govexam-embedded .countdowns-total,
+.govexam-embedded .mini-exam,
+.govexam-embedded .modal,
+.govexam-embedded .form-modal,
+.govexam-embedded .detail-modal,
+.govexam-embedded .preview-dialog {
+  border-color: #c2ecb6;
+  background-color: #eff9ebed;
+  box-shadow: 0 14px 38px #00507220, inset 0 1px #ffffffd1;
+}
+
+.people-panel,
+.user-sidebar {
+  border-color: #c2ecb6;
+  background-color: #e2fad5e8;
+}
+
+.document-preview,
+.document-cover,
+.doc-preview-body,
+.doc-preview-modal .doc-preview-body,
+.govexam-embedded .weekday-row,
+.govexam-embedded .day-cell {
+  background-color: #e6eaf0e8;
+}
+
+.govexam-embedded .day-cell.is-today {
+  background: #d0ebf1;
+  box-shadow: inset 0 0 0 2px #0097ba;
+}
+
+.govexam-embedded .day-cell:hover:not(:disabled) {
+  background: #e1f3ff;
+  box-shadow: inset 0 0 0 2px #4ab5ce;
+}
+
+.govexam-embedded .countdown-card:not(.exam-passed) {
+  border-color: #0097ba;
+  background: linear-gradient(120deg, #005072, #004454 72%, #0097ba);
+  box-shadow: 0 16px 38px #00507235;
+  color: #fff;
+}
+
+.govexam-embedded .countdown-card:not(.exam-passed) .countdown-label,
+.govexam-embedded .countdown-card:not(.exam-passed) .countdown-live,
+.govexam-embedded .countdown-card:not(.exam-passed) .countdown-main h2,
+.govexam-embedded .countdown-card:not(.exam-passed) .exam-subtitle,
+.govexam-embedded .countdown-card:not(.exam-passed) .countdown-meta span,
+.govexam-embedded .countdown-card:not(.exam-passed) .countdown-foot > span,
+.govexam-embedded .countdown-card:not(.exam-passed) .countdown-foot button,
+.govexam-embedded .countdown-card:not(.exam-passed) .timer-part strong,
+.govexam-embedded .countdown-card:not(.exam-passed) .timer-part span {
+  color: #fff;
+}
+
+.govexam-embedded .countdown-card:not(.exam-passed) .timer-part {
+  border-color: #ffffff45;
+  background: #ffffff16;
+}
+
+.govexam-embedded .exam-countdown .countdown-foot .status-applied {
+  background: #e2fad5;
+  color: #255521;
+}
+
+.govexam-embedded .exam-countdown .countdown-foot .status-admit {
+  background: #d0ebf1;
+  color: #005072;
+}
+
+.govexam-embedded .exam-countdown .countdown-foot .status-completed {
+  background: #e6eaf0;
+  color: #474f5f;
+}
+
+.govexam-embedded .exam-countdown .countdown-foot .status-result {
+  background: #feecd1;
+  color: #7a4a10;
+}
+
+.primary-button,
+.doc-primary-button,
+.login-button,
+.application-page .primary-button,
+.govexam-embedded .primary-button {
+  border-color: #509e2f;
+  background: linear-gradient(130deg, #6dbd55, #509e2f);
+  color: #fff;
+  box-shadow: 0 5px 14px #509e2f35;
+}
+
+.primary-button:hover,
+.doc-primary-button:hover,
+.login-button:hover,
+.application-page .primary-button:hover,
+.govexam-embedded .primary-button:hover {
+  border-color: #005072;
+  background: linear-gradient(130deg, #0097ba, #005072);
+  color: #fff;
+}
+
+.secondary-button,
+.doc-secondary-button,
+.logout-button,
+.new-user-button,
+.filter-button,
+.calendar-add-small,
+.calendar-arrow,
+.today-button,
+.document-actions button,
+.person-file-actions button,
+.person-file-actions a,
+.application-page .document-actions button,
+.application-page .document-actions a,
+.govexam-embedded .secondary-button,
+.govexam-embedded .today-button,
+.govexam-embedded .icon-button,
+.govexam-embedded .round-control,
+.govexam-embedded .modal-close,
+.govexam-embedded .filter-tabs button,
+.govexam-embedded .row-actions button,
+.govexam-embedded .row-open,
+.govexam-embedded .mini-exam,
+.govexam-embedded .mobile-menu,
+.govexam-embedded .light-button {
+  border-color: #c2ecb6;
+  background: #e2fad5;
+  color: #005072;
+}
+
+.secondary-button:hover,
+.doc-secondary-button:hover,
+.logout-button:hover,
+.new-user-button:hover,
+.filter-button:hover,
+.calendar-add-small:hover,
+.calendar-arrow:hover,
+.today-button:hover,
+.document-actions button:hover,
+.person-file-actions button:hover,
+.person-file-actions a:hover,
+.application-page .document-actions button:hover,
+.application-page .document-actions a:hover,
+.govexam-embedded .secondary-button:hover,
+.govexam-embedded .today-button:hover,
+.govexam-embedded .icon-button:hover,
+.govexam-embedded .round-control:hover,
+.govexam-embedded .modal-close:hover,
+.govexam-embedded .filter-tabs button:hover,
+.govexam-embedded .row-actions button:hover,
+.govexam-embedded .row-open:hover,
+.govexam-embedded .mini-exam:hover,
+.govexam-embedded .mobile-menu:hover,
+.govexam-embedded .light-button:hover {
+  border-color: #0097ba;
+  background: #0097ba;
+  color: #fff;
+}
+
+.app-layout button:not(.day-cell):not(.calendar-day):not(.danger-button):not(.delete-button):not(.person-remove-btn):not(.schedule-delete):not(.remove-file):not(.delete-link) {
+  border-color: #c2ecb6;
+  background: #e2fad5;
+  color: #005072;
+}
+
+.app-layout button:not(.day-cell):not(.calendar-day):not(.danger-button):not(.delete-button):not(.person-remove-btn):not(.schedule-delete):not(.remove-file):not(.delete-link):hover:not(:disabled) {
+  border-color: #0097ba;
+  background: #0097ba;
+  color: #fff;
+}
+
+.search-input:focus,
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus,
+.people-search:focus,
+.doc-form-modal input:focus,
+.calendar-form-group input:focus,
+.calendar-form-group select:focus,
+.calendar-form-group textarea:focus,
+.password-input-wrapper:focus-within {
+  border-color: #0097ba;
+  box-shadow: 0 0 0 3px #0097ba24;
+}
+
+.remember-device input {
+  accent-color: #509e2f;
+}
+
+.session-warning-backdrop,
+.govexam-embedded .modal-backdrop,
+.doc-preview-backdrop {
+  background: #00507270;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+@media (max-width: 650px) {
+  .top-navbar,
+  .top-nav-links {
+    background: #005072f5;
+  }
+}
+
+/* Keep page headings readable over the light foliage backdrop. */
+.doc-header h1,
+.application-page .page-header h1,
+.page-title,
+.doc-header p,
+.application-page .page-header p,
+.page-description,
+.doc-eyebrow,
+.application-page .eyebrow,
+.govexam-embedded .welcome-row h1,
+.govexam-embedded .countdowns-heading h2,
+.govexam-embedded .countdowns-heading p,
+.govexam-embedded .countdowns-heading .eyebrow {
+  color: #005072;
+  text-shadow: 0 1px 0 #ffffffa8;
+}
+
+.top-navbar .top-nav-links {
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #4ab5ce8c;
+  border-radius: 14px;
+  background: #004454;
+  box-shadow: inset 0 1px #ffffff18, 0 4px 12px #00384d30;
+}
+
+@media (max-width: 650px) {
+  .top-navbar .top-nav-links {
+    width: 100%;
+    border-radius: 0 0 14px 14px;
+    background: #004454;
+  }
+}
+
+/* Keep the user-provided foliage visible behind DocSpace's glass layout. */
+body::before {
+  z-index: 0;
+  inset: -2%;
+  background-image: linear-gradient(180deg, #e4f2eea8, #e2eee8a8),
+    url("./assets/leaf-canopy.jpg");
+  background-size: cover, cover;
+  background-position: center, 50% 48%;
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+.app-layout,
+.page-content,
+.doc-manager,
+.application-page {
+  background: transparent;
+}
+
+.doc-layout,
+.workspace-layout {
+  background-image: linear-gradient(135deg, #e2fad5b8, #eff9ebb8),
+    url("./assets/leaf-canopy.jpg");
+  background-position: center, 50% 48%;
+  background-size: cover, cover;
+  background-repeat: no-repeat;
 }
