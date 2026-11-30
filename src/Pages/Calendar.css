@@ -50,3 +50,126 @@
 @media(max-width:650px){.page-content:has(.govexam-embedded){padding:0 0 calc(86px + env(safe-area-inset-bottom));min-height:calc(100vh - 58px)}.govexam-embedded{min-height:calc(100vh - 58px)}.govexam-embedded .page-wrap{padding:20px 13px}.govexam-embedded .countdowns-heading h2{font-size:16px}.govexam-embedded .exam-countdown{min-height:unset}.govexam-embedded .countdown-list{gap:9px}.govexam-embedded .exam-countdown .countdown-meta{display:grid;gap:7px}.govexam-embedded .exam-countdown .countdown-label{font-size:7px}.govexam-embedded .exam-countdown .countdown-main h2{font-size:17px}}
 .govexam-embedded .exam-upload-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;align-items:center;margin-top:14px;padding:12px 14px;border:1px solid #dce6f7;border-radius:10px;background:#f7faff;color:#54647d;font-size:12px}.govexam-embedded .exam-upload-progress strong{color:#2357bd}.govexam-embedded .exam-upload-progress progress{width:100%;height:6px;grid-column:1/-1;accent-color:#3568d4}
 .govexam-embedded .form-modal>form{display:flex;flex:1;flex-direction:column;min-height:0}.govexam-embedded .form-modal .form-scroll{flex:1;min-height:0}.govexam-embedded .form-modal .form-footer{position:relative;z-index:2;flex:0 0 auto;background:#fff}
+
+/* A roomier dashboard with the calendar as the primary desktop view. */
+.govexam-embedded .page-wrap{max-width:1640px;padding:34px clamp(18px,3.1vw,48px) 42px}
+.govexam-embedded .welcome-row{align-items:center;margin-bottom:30px}
+.govexam-embedded .welcome-row h1{font-size:32px;letter-spacing:-1.4px}
+.govexam-embedded .intro-copy{font-size:13px;line-height:1.65}
+.govexam-embedded .welcome-row>.primary-button{min-height:44px;padding:0 18px;border-radius:10px;box-shadow:0 7px 16px #176b501c}
+.govexam-embedded .countdowns-section{margin-bottom:24px}
+.govexam-embedded .countdowns-heading{margin-bottom:14px}
+.govexam-embedded .countdowns-heading h2{font-size:20px}
+.govexam-embedded .countdowns-heading p{font-size:12px}
+.govexam-embedded .countdown-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px}
+.govexam-embedded .exam-countdown{min-height:204px;border-radius:15px;padding:22px 23px 0;box-shadow:0 12px 26px #174e3d19}
+.govexam-embedded .exam-countdown .countdown-main{max-width:59%}
+.govexam-embedded .exam-countdown .countdown-main h2{font-size:20px}
+.govexam-embedded .countdown-meta{gap:12px}
+.govexam-embedded .countdown-meta span{font-size:10px}
+.govexam-embedded .timer-grid{right:23px;gap:7px}
+.govexam-embedded .timer-part{width:58px;height:61px;border-radius:10px;background:#ffffff12}
+.govexam-embedded .stats-row{gap:14px;margin:0 0 24px}
+.govexam-embedded .stat-card{min-height:84px;padding:15px;border-radius:13px;box-shadow:0 4px 12px #1b493108;transition:transform .18s,box-shadow .18s}
+.govexam-embedded .stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px #1b493112}
+.govexam-embedded .calendar-content-grid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(265px,.9fr);align-items:start;gap:18px;margin-bottom:22px}
+.govexam-embedded .calendar-panel,.govexam-embedded .agenda-panel,.govexam-embedded .exam-section{border:1px solid #e5ece8;border-radius:15px;background:#fff;box-shadow:0 8px 24px #183d2d0a}
+.govexam-embedded .calendar-panel{min-width:0;padding:22px 22px 17px}
+.govexam-embedded .calendar-section-heading{align-items:center;margin-bottom:18px}
+.govexam-embedded .calendar-section-heading h2,.govexam-embedded .agenda-heading h2{font-size:21px;letter-spacing:-.6px}
+.govexam-embedded .calendar-section-heading p,.govexam-embedded .agenda-subtitle{font-size:11px;line-height:1.5}
+.govexam-embedded .calendar-controls{gap:8px}
+.govexam-embedded .current-month{order:0;min-width:0;margin:0 8px 0 0;text-align:left;color:#263f33;font-size:15px}
+.govexam-embedded .today-button{min-height:36px;padding:0 13px;border:1px solid #dcebe2;background:#f4faf6;color:#247354;font-size:11px}
+.govexam-embedded .calendar-controls .round-control{width:36px;height:36px;border-radius:9px}
+.govexam-embedded .calendar-grid{display:block;border-color:#e2eae5;border-radius:12px}
+.govexam-embedded .weekday-row{min-height:39px;background:#f5f8f6}
+.govexam-embedded .weekday-row div{padding:11px 10px;color:#74837a;font-size:10px;text-transform:uppercase;letter-spacing:.7px}
+.govexam-embedded .day-cell{min-height:112px;padding:9px 9px 7px;background:#fff;transition:background .15s,box-shadow .15s}
+.govexam-embedded .day-cell:hover:not(:disabled){z-index:1;background:#f5fbf7;box-shadow:inset 0 0 0 2px #cde7d8}
+.govexam-embedded .day-cell.is-today{background:#f1faf5;box-shadow:inset 0 0 0 2px #78b798}
+.govexam-embedded .day-number{height:22px;font-size:12px}
+.govexam-embedded .day-number i{width:6px;height:6px}
+.govexam-embedded .day-events{gap:4px;margin-top:5px}
+.govexam-embedded .event-pill{height:21px;border-radius:6px;padding:0 7px;font-size:9px}
+.govexam-embedded .more-events{font-size:9px}
+.govexam-embedded .calendar-legend{gap:15px;padding:13px 3px 0;font-size:10px;flex-wrap:wrap}
+.govexam-embedded .calendar-legend i:not(.today-indicator){width:8px;height:8px}
+.govexam-embedded .agenda-panel{position:sticky;top:82px;min-width:0;padding:20px 17px 14px}
+.govexam-embedded .agenda-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.govexam-embedded .agenda-heading h2{margin:6px 0 0;color:#22382f}
+.govexam-embedded .agenda-heading>span{display:grid;min-width:30px;height:30px;place-items:center;border-radius:10px;background:#eaf5ef;color:#287052;font-size:12px;font-weight:800}
+.govexam-embedded .agenda-subtitle{margin:8px 0 15px;color:#829087}
+.govexam-embedded .agenda-list{display:grid}
+.govexam-embedded .agenda-item{display:grid;grid-template-columns:42px minmax(0,1fr) 15px;align-items:center;gap:10px;width:100%;min-height:67px;padding:8px 0;border:0;border-top:1px solid #edf1ee;background:transparent;text-align:left;cursor:pointer}
+.govexam-embedded .agenda-item:hover .agenda-event>strong{color:#176b50}
+.govexam-embedded .agenda-date{display:grid;width:40px;height:45px;align-content:center;justify-items:center;gap:1px;border-radius:10px;background:#eef6f0;color:#317b58}
+.govexam-embedded .agenda-date strong{font-size:16px;line-height:1}
+.govexam-embedded .agenda-date small{font-size:8px;font-weight:800;letter-spacing:.4px}
+.govexam-embedded .agenda-date.admit{background:#f0effb;color:#6e64aa}
+.govexam-embedded .agenda-date.deadline{background:#fff3e8;color:#b37335}
+.govexam-embedded .agenda-event{display:grid;min-width:0;gap:5px}
+.govexam-embedded .agenda-event strong{overflow:hidden;color:#35463c;font-size:10px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.govexam-embedded .agenda-event small{color:#8a9690;font-size:8px;font-weight:800;letter-spacing:.65px}
+.govexam-embedded .agenda-item>svg{color:#a3ada6}
+.govexam-embedded .agenda-empty{display:grid;justify-items:center;gap:8px;padding:34px 8px;color:#829087;text-align:center}
+.govexam-embedded .agenda-empty svg{color:#4f9471}
+.govexam-embedded .agenda-empty strong{color:#3d5146;font-size:12px}
+.govexam-embedded .agenda-empty span{font-size:10px;line-height:1.5}
+.govexam-embedded .agenda-footer{display:flex;align-items:center;gap:7px;margin-top:8px;padding-top:13px;border-top:1px solid #edf1ee;color:#819087;font-size:9px}
+.govexam-embedded .exam-section{padding:22px 22px 16px}
+.govexam-embedded .list-heading h2{font-size:21px}
+.govexam-embedded .exam-row{min-height:92px}
+.govexam-embedded .page-footer{padding-top:18px}
+
+@media(max-width:1150px){
+  .govexam-embedded .calendar-content-grid{grid-template-columns:minmax(0,1fr) 270px;gap:13px}
+  .govexam-embedded .calendar-panel{padding:17px 14px 13px}
+  .govexam-embedded .agenda-panel{padding:17px 13px 12px}
+  .govexam-embedded .day-cell{min-height:92px;padding:7px 6px 5px}
+  .govexam-embedded .event-pill{height:18px;font-size:8px}
+  .govexam-embedded .agenda-item{grid-template-columns:37px minmax(0,1fr) 12px;gap:7px}
+  .govexam-embedded .agenda-date{width:36px;height:42px}
+}
+@media(max-width:850px){
+  .govexam-embedded .calendar-content-grid{grid-template-columns:1fr}
+  .govexam-embedded .agenda-panel{position:static}
+  .govexam-embedded .agenda-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+}
+@media(max-width:600px){
+  .govexam-embedded .page-wrap{padding:20px 12px 32px}
+  .govexam-embedded .welcome-row{align-items:flex-start;gap:12px;margin-bottom:22px}
+  .govexam-embedded .welcome-row h1{font-size:23px}
+  .govexam-embedded .welcome-row>.primary-button{min-height:38px;padding:0 10px}
+  .govexam-embedded .countdowns-heading h2{font-size:18px}
+  .govexam-embedded .exam-countdown{min-height:235px;padding:17px 14px 0}
+  .govexam-embedded .exam-countdown .countdown-main{max-width:100%}
+  .govexam-embedded .exam-countdown .countdown-main h2{font-size:17px}
+  .govexam-embedded .exam-countdown .countdown-meta{display:grid;gap:6px;margin-top:10px}
+  .govexam-embedded .exam-countdown .timer-grid{position:static;display:flex;margin:13px 0 0;gap:5px}
+  .govexam-embedded .exam-countdown .timer-part{width:calc((100vw - 72px)/4);height:48px}
+  .govexam-embedded .exam-countdown .timer-part strong{font-size:18px}
+  .govexam-embedded .exam-countdown .timer-part span{font-size:7px}
+  .govexam-embedded .countdown-foot{margin-top:12px;padding:9px 0}
+  .govexam-embedded .stats-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .govexam-embedded .stat-card{min-height:70px;padding:10px}
+  .govexam-embedded .calendar-panel{padding:14px 9px 11px}
+  .govexam-embedded .calendar-section-heading{align-items:flex-start;gap:12px;flex-direction:column}
+  .govexam-embedded .calendar-section-heading h2{font-size:19px}
+  .govexam-embedded .calendar-controls{width:100%;gap:6px}
+  .govexam-embedded .current-month{flex:1;font-size:13px}
+  .govexam-embedded .calendar-controls .round-control{width:32px;height:32px}
+  .govexam-embedded .today-button{min-height:32px;padding:0 9px}
+  .govexam-embedded .weekday-row div{padding:9px 2px;text-align:center;font-size:8px;letter-spacing:0}
+  .govexam-embedded .day-cell{min-height:76px;padding:6px 3px 4px}
+  .govexam-embedded .day-number{height:17px;font-size:10px}
+  .govexam-embedded .day-events{gap:2px;margin-top:3px}
+  .govexam-embedded .event-pill{height:14px;gap:2px;padding:0 3px;font-size:6px}
+  .govexam-embedded .event-pill i{width:4px;height:4px}
+  .govexam-embedded .more-events{font-size:7px}
+  .govexam-embedded .calendar-legend{gap:8px;font-size:8px}
+  .govexam-embedded .agenda-panel{padding:16px 12px 12px}
+  .govexam-embedded .agenda-list{grid-template-columns:1fr}
+  .govexam-embedded .exam-section{padding:15px 12px 12px}
+  .govexam-embedded .list-heading h2{font-size:18px}
+}

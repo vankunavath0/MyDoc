@@ -21,10 +21,11 @@ const {
 } = require("node:crypto");
 const {
   closeMegaStorage,
+  classifyMegaConnectionFailure,
   createStorageFilename,
   deleteFromMega,
   getMegaStorage,
-  isMegaConfigured,
+  getMegaStorageStatus,
   renameInMega,
   uploadToMega,
 } = require("./services/megaStorage");
@@ -64,19 +65,20 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.get("/health", (req, res) => {
+app.get("/health", async (req, res) => {
   const databaseReady = mongoose.connection.readyState === 1;
   const authConfigured = Boolean(process.env.AUTH_PASSWORD);
-  const megaConfigured = isMegaConfigured();
-  const ready = databaseReady && authConfigured && megaConfigured;
+  const mega = await getMegaStorageStatus();
+  const uploadsReady = databaseReady && authConfigured && mega.connected;
 
-  res.status(ready ? 200 : 503).json({
-    status: ready ? "ok" : "starting",
+  res.status(databaseReady && authConfigured ? 200 : 503).json({
+    status: uploadsReady ? "ok" : "degraded",
     database: databaseReady ? "connected" : "disconnected",
     authentication: authConfigured
       ? "configured"
       : "missing configuration",
-    megaStorage: megaConfigured ? "configured" : "missing configuration",
+    megaStorage: mega.status,
+    uploadsReady,
   });
 });
 
@@ -515,6 +517,27 @@ function beginTrackedUpload(req, res, next) {
   next();
 }
 
+async function requireMegaStorageReady(req, res, next) {
+  updateUploadProgress(req.uploadTrackingId, 3, "checking MEGA connection");
+  try {
+    await getMegaStorage();
+    return next();
+  } catch (error) {
+    const failure = error.code === "MEGA_NOT_CONFIGURED"
+      ? "not configured"
+      : classifyMegaConnectionFailure(error);
+    const message = failure === "not configured"
+      ? "MEGA storage is not configured. Contact the workspace administrator."
+      : failure === "authentication failed"
+        ? "MEGA sign-in failed. Check MEGA_EMAIL and MEGA_PASSWORD in the backend environment."
+        : failure === "connection timeout"
+          ? "MEGA did not respond in time. Uploads are paused; try again shortly."
+          : "MEGA storage is not connected. Uploads are paused until the connection is restored.";
+    finishTrackedUpload(req, "failed", message);
+    return res.status(503).json({ message });
+  }
+}
+
 function finishTrackedUpload(req, stage, errorMessage = "") {
   const uploadId = req.uploadTrackingId;
   if (!uploadId) return;
@@ -800,6 +823,15 @@ function sendFileError(res, error) {
   }
   if (error.code === "MEGA_NOT_CONFIGURED") {
     return res.status(503).json({ message: "MEGA storage is not configured. Contact the workspace administrator." });
+  }
+  if (error.code === "MEGA_CONNECTION_FAILED" || error.code === "MEGA_TIMEOUT") {
+    const failure = classifyMegaConnectionFailure(error);
+    const message = failure === "authentication failed"
+      ? "MEGA sign-in failed. File previews and downloads are unavailable until the backend credentials are corrected."
+      : failure === "connection timeout"
+        ? "MEGA timed out. File previews and downloads are temporarily unavailable."
+        : "MEGA storage is not connected. File previews and downloads are temporarily unavailable.";
+    return res.status(503).json({ message });
   }
   if (error.code === "MEGA_FILE_NOT_FOUND") {
     return res.status(404).json({ message: "The file is no longer available in storage." });
@@ -1141,7 +1173,7 @@ app.delete("/api/folders/:id", async (req, res) => {
   }
 });
 // Upload a document
-app.post("/api/documents", limitUploadRequests, limitConcurrentUploads, beginTrackedUpload, upload.single("file"), async (req, res) => {
+app.post("/api/documents", limitUploadRequests, limitConcurrentUploads, beginTrackedUpload, requireMegaStorageReady, upload.single("file"), async (req, res) => {
   let uploadedFile;
   let fileId;
 
@@ -1612,6 +1644,7 @@ app.post(
   limitUploadRequests,
   limitConcurrentUploads,
   beginTrackedUpload,
+  requireMegaStorageReady,
   applicationUpload.single("file"),
   async (req, res) => {
     let uploadedFile;
@@ -1713,6 +1746,7 @@ app.put(
   limitUploadRequests,
   limitConcurrentUploads,
   beginTrackedUpload,
+  requireMegaStorageReady,
   applicationUpload.single("file"),
   async (req, res) => {
     let newUpload;
@@ -1911,6 +1945,7 @@ app.post(
   limitUploadRequests,
   limitConcurrentUploads,
   beginTrackedUpload,
+  requireMegaStorageReady,
   examUpload.fields(EXAM_UPLOAD_FIELDS),
   async (req, res) => {
     const uploadedNodes = [];
@@ -1956,6 +1991,7 @@ app.put(
   limitUploadRequests,
   limitConcurrentUploads,
   beginTrackedUpload,
+  requireMegaStorageReady,
   examUpload.fields(EXAM_UPLOAD_FIELDS),
   async (req, res) => {
     const uploadedNodes = [];

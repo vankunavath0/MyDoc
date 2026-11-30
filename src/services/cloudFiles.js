@@ -42,6 +42,16 @@ export async function getCurrentSession() {
   );
 }
 
+export async function getServiceHealth() {
+  const response = await fetch(`${API_BASE_URL}/health`, {
+    credentials: "include",
+    cache: "no-store",
+  });
+  const status = await response.json().catch(() => null);
+  if (!status) throw new Error("Could not check backend service status.");
+  return status;
+}
+
 export async function restoreRememberedSession() {
   return requestJson(
     `${API_BASE_URL}/api/auth/remembered-login`,

@@ -167,6 +167,64 @@ a {
   box-shadow: 0 0 7px #22a06b30;
 }
 
+.navbar-status.has-warning {
+  border-color: #f2d6aa;
+  background: #fffaf1;
+}
+
+.service-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.service-state {
+  color: #8b95a5;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.service-indicator.ready .service-state {
+  color: #22764e;
+}
+
+.service-indicator.unavailable .service-state {
+  color: #b33636;
+}
+
+.service-indicator .status-dot {
+  flex: 0 0 auto;
+  background: #98a2b3;
+  box-shadow: none;
+}
+
+.service-indicator.ready .status-dot {
+  background: #22a06b;
+  box-shadow: 0 0 7px #22a06b30;
+}
+
+.service-indicator.unavailable .status-dot {
+  background: #d04444;
+  box-shadow: 0 0 7px #d0444430;
+}
+
+.storage-health-banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  padding: 10px 28px;
+  border-bottom: 1px solid #f2d6aa;
+  background: #fffaf1;
+  color: #775321;
+  font-size: 12px;
+}
+
+.storage-health-banner strong {
+  color: #684614;
+}
+
 /* =========================
    Shared Page Elements
    Use these classes in page components.
@@ -778,7 +836,13 @@ a {
 
   .navbar-status {
     padding: 7px 9px;
+    gap: 7px;
     font-size: 10px;
+  }
+
+  .storage-health-banner {
+    padding: 9px 14px;
+    font-size: 11px;
   }
 
   .page-content {

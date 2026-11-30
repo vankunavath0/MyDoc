@@ -174,10 +174,22 @@ function Calendar() {
 
         <div className="stats-row"><StatCard icon={<CalendarDays size={17}/>} label="TOTAL EXAMS" number={exams.length} hint="In your tracker" color="blue"/><StatCard icon={<Clock3 size={17}/>} label="UPCOMING" number={upcomingCount} hint="Still ahead of you" color="violet"/><StatCard icon={<Check size={17}/>} label="COMPLETED" number={completedCount} hint="Milestones reached" color="green"/><StatCard icon={<FileText size={17}/>} label="DOCUMENTS" number={exams.filter((x) => x.hallTicket || x.applicationPdf).reduce((a, x) => a + Number(Boolean(x.hallTicket)) + Number(Boolean(x.applicationPdf)), 0)} hint="Private in MEGA" color="amber"/></div>
 
-        <section className="calendar-panel" id="calendar"><div className="section-heading"><div><div className="eyebrow">YOUR SCHEDULE</div><h2>Exam calendar</h2><p>All your important dates, at a glance.</p></div><div className="calendar-controls"><button className="today-button" onClick={() => setMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}>Today</button><button className="round-control" title="Previous month" aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft size={18}/></button><button className="round-control" title="Next month" aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight size={18}/></button><strong className="current-month">{month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</strong></div></div>
-          <MonthCalendar month={month} exams={exams} todayKey={todayKey} onPickDate={openAdd} onOpenExam={(exam) => setModal({ type: 'detail', exam })}/>
-          <div className="calendar-legend"><span><i className="legend-exam"/> Exam date</span><span><i className="legend-admit"/> Admit card</span><span><i className="legend-deadline"/> Application deadline</span><span className="legend-note"><span className="today-indicator"/> Today</span></div>
-        </section>
+        <div className="calendar-content-grid">
+          <section className="calendar-panel" id="calendar">
+            <div className="section-heading calendar-section-heading">
+              <div><div className="eyebrow">YOUR SCHEDULE</div><h2>Exam calendar</h2><p>Every application milestone in one clear view.</p></div>
+              <div className="calendar-controls">
+                <strong className="current-month">{month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</strong>
+                <button className="today-button" onClick={() => setMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}>Today</button>
+                <button className="round-control" title="Previous month" aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft size={18}/></button>
+                <button className="round-control" title="Next month" aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight size={18}/></button>
+              </div>
+            </div>
+            <MonthCalendar month={month} exams={exams} todayKey={todayKey} onPickDate={openAdd} onOpenExam={(exam) => setModal({ type: 'detail', exam })}/>
+            <div className="calendar-legend"><span><i className="legend-exam"/> Exam date</span><span><i className="legend-admit"/> Admit card</span><span><i className="legend-deadline"/> Application deadline</span><span className="legend-note"><span className="today-indicator"/> Today</span></div>
+          </section>
+          <AgendaPanel exams={exams} todayKey={todayKey} onOpenExam={(exam) => setModal({ type: 'detail', exam })}/>
+        </div>
 
         <section className="exam-section" id="exams"><div className="section-heading list-heading"><div><div className="eyebrow">STAY ON TOP OF EVERY APPLICATION</div><h2>My examinations <span className="heading-count">{exams.length}</span></h2><p>Your applications and important documents, all in one place.</p></div><button className="primary-button compact" onClick={() => openAdd()}><Plus size={17}/> Add exam</button></div>
           <div className="list-toolbar"><div className="searchbox"><Search size={17}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search exams, bodies, or registration no." aria-label="Search exams"/>{query && <button onClick={() => setQuery('')} aria-label="Clear search"><X size={15}/></button>}</div><div className="filter-tabs" aria-label="Filter examinations">{['All', 'Upcoming', 'Completed'].map((tab) => <button key={tab} className={filter === tab ? 'selected' : ''} onClick={() => setFilter(tab)}>{tab}</button>)}</div></div>
@@ -257,6 +269,42 @@ function MonthCalendar({ month, exams, todayKey, onPickDate, onOpenExam }) {
       <span className="day-number">{valid && <>{day}{key === todayKey && <i/>}</>}</span><div className="day-events">{list.slice(0, 3).map((item, idx) => <span key={`${item.type}-${idx}`} className={`event-pill ${item.type}`} title={`${item.label} â€” click for details`} onClick={(e) => { e.stopPropagation(); onOpenExam(item.exam) }}><i/>{item.label}</span>)}{list.length > 3 && <span className="more-events">+{list.length - 3} more</span>}</div>
     </button>
   })}</div></div>
+}
+
+function AgendaPanel({ exams, todayKey, onOpenExam }) {
+  const events = exams.flatMap((exam) => [
+    exam.examDate && { date: exam.examDate, type: 'exam', label: exam.name, exam },
+    exam.admitDate && { date: exam.admitDate, type: 'admit', label: `${exam.name} admit card`, exam },
+    exam.deadline && { date: exam.deadline, type: 'deadline', label: `${exam.name} application deadline`, exam },
+  ].filter(Boolean)).filter((event) => event.date >= todayKey)
+    .sort((a, b) => a.date.localeCompare(b.date) || ['deadline', 'admit', 'exam'].indexOf(a.type) - ['deadline', 'admit', 'exam'].indexOf(b.type));
+
+  return (
+    <aside className="agenda-panel" aria-label="Upcoming examination dates">
+      <div className="agenda-heading">
+        <div><div className="eyebrow">UP NEXT</div><h2>Upcoming dates</h2></div>
+        <span>{events.length}</span>
+      </div>
+      <p className="agenda-subtitle">Your next exam and application milestones.</p>
+      {events.length ? (
+        <div className="agenda-list">
+          {events.slice(0, 7).map((event, index) => {
+            const date = parseDay(event.date);
+            return (
+              <button className="agenda-item" key={`${event.exam.id}-${event.type}-${event.date}-${index}`} onClick={() => onOpenExam(event.exam)}>
+                <span className={`agenda-date ${event.type}`}><strong>{date.toLocaleDateString('en-IN', { day: '2-digit' })}</strong><small>{date.toLocaleDateString('en-IN', { month: 'short' }).toUpperCase()}</small></span>
+                <span className="agenda-event"><strong>{event.label}</strong><small>{event.type === 'exam' ? 'EXAM DAY' : event.type === 'admit' ? 'ADMIT CARD' : 'APPLICATION DEADLINE'}</small></span>
+                <ChevronRight size={15}/>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="agenda-empty"><CalendarDays size={20}/><strong>No dates ahead</strong><span>Add an exam or milestone to build your schedule.</span></div>
+      )}
+      <div className="agenda-footer"><ShieldCheck size={14}/> Dates stay private to your workspace</div>
+    </aside>
+  );
 }
 
 function ExamRow({ exam, onClick, onEdit, onDelete }) {

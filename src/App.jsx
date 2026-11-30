@@ -15,6 +15,7 @@ import Doc from "./Pages/DocPage";
 import Calendar from "./Pages/Calendar";
 import {
   getCurrentSession,
+  getServiceHealth,
   logout,
   refreshSession,
   restoreRememberedSession,
@@ -27,6 +28,7 @@ const SESSION_REFRESH_INTERVAL_MS = 60 * 1000;
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
+  const [serviceHealth, setServiceHealth] = useState(null);
   const [idleWarning, setIdleWarning] = useState(false);
   const [secondsUntilLock, setSecondsUntilLock] = useState(120);
   const lastActivityRef = useRef(0);
@@ -67,6 +69,38 @@ function App() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!isLoggedIn) return undefined;
+
+    let active = true;
+    let checking = false;
+    const checkHealth = async () => {
+      if (checking) return;
+      checking = true;
+      try {
+        const health = await getServiceHealth();
+        if (active) setServiceHealth(health);
+      } catch {
+        if (active) {
+          setServiceHealth({
+            database: "unavailable",
+            megaStorage: "unavailable",
+            uploadsReady: false,
+          });
+        }
+      } finally {
+        checking = false;
+      }
+    };
+
+    void checkHealth();
+    const timer = window.setInterval(checkHealth, 30_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [isLoggedIn]);
+
   const lockWorkspace = useCallback(async () => {
     if (lockingRef.current) return;
     lockingRef.current = true;
@@ -76,6 +110,7 @@ function App() {
       console.error("Could not clear the server session:", error.message);
     } finally {
       setIdleWarning(false);
+      setServiceHealth(null);
       setIsLoggedIn(false);
       lockingRef.current = false;
     }
@@ -146,6 +181,7 @@ function App() {
           onLogin={() => {
             lastActivityRef.current = Date.now();
             lastRefreshRef.current = Date.now();
+            setServiceHealth(null);
             setIsLoggedIn(true);
           }}
         />
@@ -190,9 +226,13 @@ function App() {
               </NavLink>
             </nav>
 
-            <div className="navbar-status">
-              <span className="status-dot"></span>
-              Workspace
+            <div
+              className={`navbar-status ${serviceHealth?.uploadsReady ? "" : "has-warning"}`}
+              aria-label={`Service status. MongoDB ${healthLabel(serviceHealth?.database)}. MEGA ${healthLabel(serviceHealth?.megaStorage)}.`}
+              title={`MongoDB: ${healthLabel(serviceHealth?.database)} · MEGA: ${healthLabel(serviceHealth?.megaStorage)}`}
+            >
+              <HealthIndicator name="DB" status={serviceHealth?.database}/>
+              <HealthIndicator name="MEGA" status={serviceHealth?.megaStorage}/>
 
               <button
                 type="button"
@@ -203,6 +243,16 @@ function App() {
               </button>
             </div>
           </header>
+
+          {serviceHealth && !serviceHealth.uploadsReady && (
+            <div className="storage-health-banner" role="status" aria-live="polite">
+              <strong>Uploads and previews are not ready.</strong>
+              <span>
+                MongoDB: {healthLabel(serviceHealth.database)} · MEGA: {healthLabel(serviceHealth.megaStorage)}.
+                The status check retries automatically.
+              </span>
+            </div>
+          )}
 
           <main className="page-content">
             <Routes>
@@ -256,6 +306,30 @@ function App() {
         </div>
       )}
     </BrowserRouter>
+  );
+}
+
+function healthLabel(status) {
+  if (status === "connected") return "connected";
+  if (status === "not configured") return "not configured";
+  if (status === "authentication failed") return "sign-in failed";
+  if (status === "connection timeout") return "timed out";
+  if (status === "disconnected" || status === "unavailable") return "unavailable";
+  return "checking";
+}
+
+function HealthIndicator({ name, status }) {
+  const state = status === "connected"
+    ? "ready"
+    : status === "checking" || !status
+      ? "checking"
+      : "unavailable";
+  return (
+    <span className={`service-indicator ${state}`} aria-label={`${name}: ${healthLabel(status)}`}>
+      <span className="status-dot" aria-hidden="true"/>
+      <span>{name}</span>
+      <span className="service-state">{healthLabel(status)}</span>
+    </span>
   );
 }
 

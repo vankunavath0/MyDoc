@@ -52,6 +52,8 @@ Backend settings belong in `server/.env` or the backend deployment's secret sett
 
 Frontend `VITE_API_URL` belongs in the repository root `.env`. Set it to `http://localhost:5000` for local development or to the deployed API base URL for a deployed frontend. Vite variables are public, so never put credentials in them.
 
+After sign-in, the workspace header shows live MongoDB and MEGA connection states. `GET /health` checks that the backend can establish a MEGA session and reports `uploadsReady`; file upload routes repeat the connection check before accepting the file. Set `MAX_FILE_SIZE` with a unit such as `20mb` because a bare number is interpreted as bytes.
+
 Cloudinary variables in `server/.env.example` are optional and retained only to delete or read legacy Cloudinary files. New uploads go to MEGA.
 
 ## Checks

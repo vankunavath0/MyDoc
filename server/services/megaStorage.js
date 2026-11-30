@@ -32,6 +32,31 @@ function isMegaConfigured() {
   );
 }
 
+async function getMegaStorageStatus() {
+  if (!isMegaConfigured()) {
+    return { status: "not configured", connected: false };
+  }
+
+  try {
+    await getMegaStorage();
+    return { status: "connected", connected: true };
+  } catch (error) {
+    return {
+      status: classifyMegaConnectionFailure(error),
+      connected: false,
+    };
+  }
+}
+
+function classifyMegaConnectionFailure(error) {
+  const message = String(error?.message || "").toLowerCase();
+  if (/authentication|login|credential|password|401|403/.test(message)) {
+    return "authentication failed";
+  }
+  if (/timeout|timed out|etimedout/.test(message)) return "connection timeout";
+  return "unavailable";
+}
+
 async function getMegaStorage() {
   if (!isMegaConfigured()) {
     const error = new Error("MEGA storage is not configured on the server.");
@@ -247,9 +272,11 @@ async function closeMegaStorage() {
 
 module.exports = {
   closeMegaStorage,
+  classifyMegaConnectionFailure,
   createStorageFilename,
   deleteFromMega,
   getMegaStorage,
+  getMegaStorageStatus,
   isMegaConfigured,
   renameInMega,
   uploadToMega,
