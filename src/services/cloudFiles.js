@@ -145,9 +145,8 @@ function uploadMultipart(url, method, formData, onProgress) {
     xhr.onerror = () => { stopPolling(); reject(new Error("Upload connection failed. Check your network and try again.")); };
     xhr.ontimeout = () => { stopPolling(); reject(new Error("Upload timed out. Please retry the file.")); };
     xhr.onabort = () => { stopPolling(); reject(new Error("Upload was cancelled.")); };
-    pollTimer = setInterval(pollProgress, 1200);
-    void pollProgress();
     xhr.send(formData);
+    pollTimer = setInterval(pollProgress, 1200);
   });
 }
 

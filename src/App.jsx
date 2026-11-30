@@ -79,12 +79,13 @@ function App() {
       checking = true;
       try {
         const health = await getServiceHealth();
-        if (active) setServiceHealth(health);
+        if (active) setServiceHealth({ ...health, apiReachable: true });
       } catch {
         if (active) {
           setServiceHealth({
-            database: "unavailable",
-            megaStorage: "unavailable",
+            apiReachable: false,
+            database: "unknown",
+            megaStorage: "unknown",
             uploadsReady: false,
           });
         }
@@ -244,7 +245,12 @@ function App() {
             </div>
           </header>
 
-          {serviceHealth && !serviceHealth.uploadsReady && (
+          {serviceHealth?.apiReachable === false ? (
+            <div className="storage-health-banner" role="status" aria-live="polite">
+              <strong>Cannot reach the MyDoc API.</strong>
+              <span>Check that this frontend&apos;s VITE_API_URL points to the backend and that its origin is allowed by CORS_ORIGINS.</span>
+            </div>
+          ) : serviceHealth && !serviceHealth.uploadsReady ? (
             <div className="storage-health-banner" role="status" aria-live="polite">
               <strong>Uploads and previews are not ready.</strong>
               <span>
@@ -252,7 +258,7 @@ function App() {
                 The status check retries automatically.
               </span>
             </div>
-          )}
+          ) : null}
 
           <main className="page-content">
             <Routes>
@@ -315,13 +321,14 @@ function healthLabel(status) {
   if (status === "authentication failed") return "sign-in failed";
   if (status === "connection timeout") return "timed out";
   if (status === "disconnected" || status === "unavailable") return "unavailable";
+  if (status === "unknown") return "not checked";
   return "checking";
 }
 
 function HealthIndicator({ name, status }) {
   const state = status === "connected"
     ? "ready"
-    : status === "checking" || !status
+    : status === "checking" || status === "unknown" || !status
       ? "checking"
       : "unavailable";
   return (

@@ -1236,7 +1236,6 @@ app.post("/api/documents", limitUploadRequests, limitConcurrentUploads, beginTra
     });
 
     const document = await Document.create({
-      _id: fileId,
       name: sanitizeOriginalFilename(req.body.name || req.file.originalname),
       originalFilename: sanitizeOriginalFilename(req.file.originalname),
       storageFilename: uploadedFile.storageFilename,
