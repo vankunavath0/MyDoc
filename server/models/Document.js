@@ -4,8 +4,17 @@ const mongoose = require("mongoose");
 const documentSchema = new mongoose.Schema(
   {
     name: { type: String, required: true },
-    cloudinaryPublicId: { type: String, required: true },
-    fileUrl: { type: String, required: true },
+    originalFilename: { type: String, default: "" },
+    storageFilename: { type: String, default: "" },
+    megaNodeId: { type: String, default: "", index: true },
+    storageProvider: {
+      type: String,
+      enum: ["mega", "cloudinary"],
+      default: "mega",
+    },
+    mimeType: { type: String, default: "application/octet-stream" },
+    cloudinaryPublicId: { type: String, default: "" },
+    fileUrl: { type: String, default: "" },
     resourceType: { type: String, default: "raw" },
     format: String,
     size: Number,
@@ -21,5 +30,7 @@ const documentSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+documentSchema.index({ ownerId: 1, personId: 1, createdAt: -1 });
 
 module.exports = mongoose.model("Document", documentSchema);

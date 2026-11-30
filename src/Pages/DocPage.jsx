@@ -22,6 +22,13 @@ const makeId = () =>
 
 const DEFAULT_USER_ID = "local-demo-user";
 const MAX_FILES_PER_UPLOAD = 10;
+const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;
+const SUPPORTED_FILE_EXTENSIONS = new Set([
+  "pdf", "doc", "docx", "txt", "jpg", "jpeg", "png", "webp", "gif",
+  "bmp", "svg", "avif", "csv", "json", "md", "xml", "odt", "xls",
+  "xlsx", "ods", "ppt", "pptx", "odp", "mp4", "webm", "mov", "avi",
+  "mp3", "wav", "ogg", "m4a",
+]);
 
 function formatSize(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -50,10 +57,12 @@ function Doc() {
   const [personName, setPersonName] = useState("");
   const [search, setSearch] = useState("");
   const [fileSearch, setFileSearch] = useState("");
+  const [fileTypeFilter, setFileTypeFilter] = useState("all");
   const [preview, setPreview] = useState(null);
   const [error, setError] = useState("");
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(null);
   const [loadingDocuments, setLoadingDocuments] = useState(true);
 
   const [showUserForm, setShowUserForm] = useState(false);
@@ -102,12 +111,11 @@ function Doc() {
                   record.documentDate || record.createdAt || Date.now()
                 ),
                 type: getFileType({
-                  name: record.name,
-                  type: record.resourceType === "image"
-                    ? `image/${record.format || ""}`
-                    : "",
+                  name: record.originalFilename || record.name,
+                  type: record.mimeType || "",
                 }),
                 url: record.fileUrl,
+                downloadUrl: record.downloadUrl,
                 folderId: record.folderId || null,
               })),
               folders: folders.map((record) => ({
@@ -168,7 +176,8 @@ function Doc() {
     ? selectedPerson.documents.filter(
         (doc) =>
           doc.folderId === currentFolder &&
-          doc.name.toLowerCase().includes(fileSearch.toLowerCase())
+          doc.name.toLowerCase().includes(fileSearch.toLowerCase()) &&
+          (fileTypeFilter === "all" || doc.type === fileTypeFilter)
       )
     : [];
 
@@ -212,25 +221,53 @@ function Doc() {
       return;
     }
 
+    const unsupported = files.find((file) => {
+      const extension = file.name.split(".").pop()?.toLowerCase();
+      return !SUPPORTED_FILE_EXTENSIONS.has(extension);
+    });
+    if (unsupported) {
+      setError(`${unsupported.name} has an unsupported file type.`);
+      return;
+    }
+
+    const oversized = files.find((file) => file.size > MAX_FILE_SIZE_BYTES);
+    if (oversized) {
+      setError(`${oversized.name} exceeds the 20 MB file size limit.`);
+      return;
+    }
+
     setUploading(true);
     setError("");
 
     try {
-      for (const file of files) {
+      for (const [index, file] of files.entries()) {
+        setUploadProgress({
+          fileName: file.name,
+          current: index + 1,
+          total: files.length,
+          percent: 0,
+          stage: "waiting",
+        });
         const saved = await uploadDocument(file, {
           name: file.name,
           documentDate: new Date().toISOString(),
           personId: selectedPerson.id,
           folderId: currentFolder,
-        });
+        }, (progress) => setUploadProgress({
+          fileName: file.name,
+          current: index + 1,
+          total: files.length,
+          ...progress,
+        }));
         const document = {
           id: saved._id,
           file: null,
           name: saved.name || file.name,
           size: saved.size || file.size,
           date: new Date(saved.documentDate || saved.createdAt),
-          type: getFileType(file),
+          type: getFileType({ name: saved.originalFilename || file.name, type: saved.mimeType || file.type }),
           url: saved.fileUrl,
+          downloadUrl: saved.downloadUrl,
           folderId: currentFolder,
         };
 
@@ -245,10 +282,13 @@ function Doc() {
           )
         );
       }
+      setUploadProgress((progress) => progress && { ...progress, percent: 100, stage: "complete" });
     } catch (uploadError) {
+      setUploadProgress((progress) => progress && { ...progress, stage: "failed" });
       setError(uploadError.message || "Could not upload the document.");
     } finally {
       setUploading(false);
+      setTimeout(() => setUploadProgress(null), 2500);
     }
   }
 
@@ -599,7 +639,7 @@ function Doc() {
         </p>
         <a
           className="doc-primary-button"
-          href={doc.url}
+          href={doc.downloadUrl || doc.url}
           download={doc.name}
         >
           Download file
@@ -773,13 +813,32 @@ function Doc() {
                   )}
                 </div>
 
-                <input
-                  className="people-search"
-                  placeholder="Search documents..."
-                  value={fileSearch}
-                  onChange={(event) => setFileSearch(event.target.value)}
-                  aria-label="Search documents"
-                />
+                <div className="doc-search-filters">
+                  <input
+                    className="people-search"
+                    placeholder="Search documents..."
+                    value={fileSearch}
+                    onChange={(event) => setFileSearch(event.target.value)}
+                    aria-label="Search documents"
+                  />
+                  <select
+                    className="doc-type-filter"
+                    value={fileTypeFilter}
+                    onChange={(event) => setFileTypeFilter(event.target.value)}
+                    aria-label="Filter documents by type"
+                  >
+                    <option value="all">All types</option>
+                    <option value="pdf">PDF</option>
+                    <option value="word">Word</option>
+                    <option value="text">Text</option>
+                    <option value="image">Images</option>
+                    <option value="excel">Spreadsheets</option>
+                    <option value="slides">Presentations</option>
+                    <option value="video">Video</option>
+                    <option value="audio">Audio</option>
+                    <option value="file">Other</option>
+                  </select>
+                </div>
               </div>
 
               <div
@@ -816,6 +875,7 @@ function Doc() {
                   ref={inputRef}
                   type="file"
                   multiple
+                  accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp,.gif,.bmp,.svg,.avif,.csv,.json,.md,.xml,.odt,.xls,.xlsx,.ods,.ppt,.pptx,.odp,.mp4,.webm,.mov,.avi,.mp3,.wav,.ogg,.m4a"
                   hidden
                   disabled={uploading}
                   onChange={(event) => {
@@ -823,6 +883,17 @@ function Doc() {
                     event.target.value = "";
                   }}
                 />
+                {uploadProgress && (
+                  <div className="doc-upload-progress" role="status" aria-live="polite">
+                    <div className="doc-upload-progress-label">
+                      <span>{uploadProgress.fileName} · {uploadProgress.current}/{uploadProgress.total} · {uploadProgress.stage}</span>
+                      <strong>{uploadProgress.percent}%</strong>
+                    </div>
+                    <div className="doc-upload-progress-track">
+                      <span style={{ width: `${uploadProgress.percent}%` }} />
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="person-files-heading">
@@ -953,6 +1024,7 @@ function Doc() {
                       <div className="person-file-info">
                         <h4 title={doc.name}>{doc.name}</h4>
                         <div className="person-file-meta">
+                          <span>{doc.type.toUpperCase()}</span>
                           <span>{formatSize(doc.size)}</span>
                           <span>
                             {doc.date.toLocaleDateString(undefined, {
@@ -982,7 +1054,7 @@ function Doc() {
                           >
                             Rename
                           </button>
-                          <a href={doc.url} download={doc.name}>
+                          <a href={doc.downloadUrl || doc.url} download={doc.name}>
                             Download
                           </a>
                           <button onClick={() => shareDocument(doc)}>
@@ -1268,7 +1340,7 @@ function TextFilePreview({ file, url }) {
 
     const textPromise = file
       ? file.text()
-      : fetch(url).then((response) => {
+      : fetch(url, { credentials: "include" }).then((response) => {
           if (!response.ok) throw new Error("Could not load text file.");
           return response.text();
         });

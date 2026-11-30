@@ -11,6 +11,8 @@
     "start": "vite --host 0.0.0.0 --port $PORT"
   },
   "dependencies": {
+    "idb-keyval": "^6.3.0",
+    "lucide-react": "^1.84.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.4"

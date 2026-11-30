@@ -5,6 +5,8 @@ const API_BASE_URL = (
 ).replace(/\/+$/, "");
 const API_URL = `${API_BASE_URL}/api/documents`;
 const APPLICATIONS_URL = `${API_BASE_URL}/api/applications`;
+const EXAMS_URL = `${API_BASE_URL}/api/exams`;
+const UPLOAD_PROGRESS_URL = `${API_BASE_URL}/api/uploads`;
 const PEOPLE_URL = `${API_BASE_URL}/api/people`;
 const FOLDERS_URL = `${API_BASE_URL}/api/folders`;
 const CALENDAR_EVENTS_URL = `${API_BASE_URL}/api/calendar-events`;
@@ -74,6 +76,69 @@ export function getPdfPreviewUrl(fileUrl) {
   return `${fileUrl.slice(0, uploadIndex)}${uploadPath}fl_inline/${fileUrl.slice(
     insertionIndex
   )}`;
+}
+
+function getManagedFileUrls(collectionUrl, id) {
+  const contentUrl = `${collectionUrl}/${encodeURIComponent(id)}/content`;
+  return {
+    fileUrl: contentUrl,
+    downloadUrl: `${contentUrl}?disposition=attachment`,
+  };
+}
+
+function uploadMultipart(url, method, formData, onProgress) {
+  return new Promise((resolve, reject) => {
+    const uploadId = globalThis.crypto?.randomUUID?.()
+      || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const xhr = new XMLHttpRequest();
+    let pollTimer;
+
+    const stopPolling = () => {
+      if (pollTimer) clearInterval(pollTimer);
+    };
+    const report = (progress) => onProgress?.(progress);
+    const pollProgress = async () => {
+      try {
+        const response = await fetch(
+          `${UPLOAD_PROGRESS_URL}/${encodeURIComponent(uploadId)}/progress`,
+          { credentials: "include", cache: "no-store" },
+        );
+        if (!response.ok) return;
+        const progress = await response.json();
+        report(progress);
+      } catch {
+        // The upload request still reports the final result if polling is unavailable.
+      }
+    };
+
+    xhr.open(method, url);
+    xhr.withCredentials = true;
+    xhr.timeout = 5 * 60 * 1000;
+    xhr.setRequestHeader("X-Upload-ID", uploadId);
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        report({ percent: Math.min(9, Math.round((event.loaded / event.total) * 9)), stage: "sending to server" });
+      }
+    };
+    xhr.onload = () => {
+      stopPolling();
+      const data = (() => {
+        try { return JSON.parse(xhr.responseText || "{}"); } catch { return {}; }
+      })();
+      if (xhr.status < 200 || xhr.status >= 300) {
+        reject(new Error(data.message || "Upload failed."));
+        return;
+      }
+      report({ percent: 100, stage: "complete" });
+      resolve(data);
+    };
+    xhr.onerror = () => { stopPolling(); reject(new Error("Upload connection failed. Check your network and try again.")); };
+    xhr.ontimeout = () => { stopPolling(); reject(new Error("Upload timed out. Please retry the file.")); };
+    xhr.onabort = () => { stopPolling(); reject(new Error("Upload was cancelled.")); };
+    pollTimer = setInterval(pollProgress, 1200);
+    void pollProgress();
+    xhr.send(formData);
+  });
 }
 
 export async function refreshSession() {
@@ -165,7 +230,7 @@ export async function deleteCalendarEvent(id) {
 
 // ==================== DOCUMENTS ====================
 
-export async function uploadDocument(file, options = {}) {
+export async function uploadDocument(file, options = {}, onProgress) {
   const formData = new FormData();
 
   formData.append("file", file);
@@ -184,25 +249,22 @@ export async function uploadDocument(file, options = {}) {
     formData.append("folderId", options.folderId);
   }
 
-  const response = await fetch(API_URL, {
-    method: "POST",
-    body: formData,
-    credentials: "include",
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(error.message || "Upload failed");
-  }
-
-  return response.json();
+  const saved = await uploadMultipart(API_URL, "POST", formData, onProgress);
+  return { ...saved, ...getManagedFileUrls(API_URL, saved._id) };
 }
 
-export async function getDocuments(personId) {
-  const url = personId
-    ? `${API_URL}?${new URLSearchParams({ personId })}`
-    : API_URL;
-  return requestJson(url, undefined, "Could not load cloud documents");
+export async function getDocuments(personId, filters = {}) {
+  const query = new URLSearchParams();
+  if (personId) query.set("personId", personId);
+  if (filters.search) query.set("search", filters.search);
+  if (filters.type && filters.type !== "all") query.set("type", filters.type);
+  const queryString = query.toString();
+  const url = queryString ? `${API_URL}?${queryString}` : API_URL;
+  const documents = await requestJson(url, undefined, "Could not load cloud documents");
+  return documents.map((document) => ({
+    ...document,
+    ...getManagedFileUrls(API_URL, document._id),
+  }));
 }
 
 export async function deleteDocument(id) {
@@ -236,10 +298,13 @@ export async function getApplications(personId) {
   const url = personId
     ? `${APPLICATIONS_URL}?${new URLSearchParams({ personId })}`
     : APPLICATIONS_URL;
-  return requestJson(url, undefined, "Could not load applications");
+  const applications = await requestJson(url, undefined, "Could not load applications");
+  return applications.map((application) => application.fileName || application.fileUrl
+    ? { ...application, ...getManagedFileUrls(APPLICATIONS_URL, application._id) }
+    : application);
 }
 
-export async function saveApplicationToCloud(application, file, id) {
+export async function saveApplicationToCloud(application, file, id, onProgress) {
   const formData = new FormData();
 
   Object.entries(application).forEach(([key, value]) => {
@@ -259,18 +324,11 @@ export async function saveApplicationToCloud(application, file, id) {
     ? `${APPLICATIONS_URL}/${id}`
     : APPLICATIONS_URL;
 
-  const response = await fetch(url, {
-    method: id ? "PUT" : "POST",
-    body: formData,
-    credentials: "include",
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(error.message || "Could not save application");
-  }
-
-  return response.json();
+  const saved = await uploadMultipart(url, id ? "PUT" : "POST", formData, onProgress);
+  return {
+    ...saved,
+    ...(saved.fileName ? getManagedFileUrls(APPLICATIONS_URL, saved._id) : {}),
+  };
 }
 
 export async function deleteApplicationFromCloud(id) {
@@ -284,4 +342,52 @@ export async function deleteApplicationFromCloud(id) {
   }
 
   return response.json();
+}
+
+// ==================== GOVEXAM TRACKER ====================
+
+export async function getExamsFromCloud() {
+  const exams = await requestJson(EXAMS_URL, undefined, "Could not load exams");
+  return exams.map(withAbsoluteExamFileUrls);
+}
+
+function withAbsoluteExamFileUrls(exam) {
+  return {
+    ...exam,
+    ...Object.fromEntries(["hallTicket", "applicationPdf"].map((field) => {
+      const file = exam[field];
+      if (!file) return [field, null];
+      const contentUrl = `${EXAMS_URL}/${encodeURIComponent(exam.id)}/files/${field}/content`;
+      return [field, {
+        ...file,
+        fileUrl: contentUrl,
+        downloadUrl: `${contentUrl}?disposition=attachment`,
+      }];
+    })),
+  };
+}
+
+export async function saveExamToCloud(exam, id, onProgress) {
+  const formData = new FormData();
+  const { hallTicket, applicationPdf, removeHallTicket, removeApplicationPdf, ...metadata } = exam;
+  formData.append("exam", JSON.stringify({ ...metadata, id: id || metadata.id }));
+
+  for (const [field, file] of [["hallTicket", hallTicket], ["applicationPdf", applicationPdf]]) {
+    if (file instanceof Blob) {
+      const defaultName = field === "hallTicket" ? "hall-ticket.pdf" : "application.pdf";
+      formData.append(field, file, file.name || defaultName);
+    }
+  }
+  if (removeHallTicket) formData.append("removeHallTicket", "true");
+  if (removeApplicationPdf) formData.append("removeApplicationPdf", "true");
+
+  const url = id ? `${EXAMS_URL}/${encodeURIComponent(id)}` : EXAMS_URL;
+  const saved = await uploadMultipart(url, id ? "PUT" : "POST", formData, onProgress);
+  return withAbsoluteExamFileUrls(saved);
+}
+
+export async function deleteExamFromCloud(id) {
+  return requestJson(`${EXAMS_URL}/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  }, "Could not delete the exam");
 }

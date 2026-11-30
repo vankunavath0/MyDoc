@@ -58,6 +58,13 @@ const createEmptyForm = () => ({
 });
 
 const DEFAULT_PERSON_ID = "local-demo-user";
+const SUPPORTED_FILE_EXTENSIONS = new Set([
+  "pdf", "doc", "docx", "txt", "jpg", "jpeg", "png", "webp", "gif",
+  "bmp", "svg", "avif", "csv", "json", "md", "xml", "odt", "xls",
+  "xlsx", "ods", "ppt", "pptx", "odp", "mp4", "webm", "mov", "avi",
+  "mp3", "wav", "ogg", "m4a",
+]);
+const SUPPORTED_FILE_ACCEPT = ".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp,.gif,.bmp,.svg,.avif,.csv,.json,.md,.xml,.odt,.xls,.xlsx,.ods,.ppt,.pptx,.odp,.mp4,.webm,.mov,.avi,.mp3,.wav,.ogg,.m4a";
 
 function Application() {
   const [users, setUsers] = useState([]);
@@ -76,6 +83,7 @@ function Application() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [pageError, setPageError] = useState("");
 
@@ -125,13 +133,10 @@ function Application() {
           size: record.size || 0,
           type: getType(
             record.fileName || "",
-            record.resourceType === "image"
-              ? `image/${record.format || ""}`
-              : record.format === "pdf"
-                ? "application/pdf"
-                : "",
+            record.mimeType || "",
           ),
           url: record.fileUrl || null,
+          downloadUrl: record.downloadUrl || null,
           date: record.createdAt || new Date().toISOString(),
         }));
 
@@ -212,6 +217,16 @@ function Application() {
   const handleSelectedFile = (file) => {
     if (!file) return;
 
+    const extension = file.name.split(".").pop()?.toLowerCase();
+    if (!SUPPORTED_FILE_EXTENSIONS.has(extension)) {
+      setPageError(`${file.name} has an unsupported file type.`);
+      return;
+    }
+    if (file.size > 20 * 1024 * 1024) {
+      setPageError(`${file.name} exceeds the 20 MB file size limit.`);
+      return;
+    }
+
     setEditing(null);
     setForm({
       ...createEmptyForm(),
@@ -253,15 +268,19 @@ function Application() {
       return;
     }
 
+    const file = form.file;
+    if (file && file.size > 20 * 1024 * 1024) {
+      setPageError("Files must be 20 MB or smaller.");
+      return;
+    }
     setSaving(true);
     setPageError("");
-
-    const file = form.file;
     const oldItem = editing
       ? applications.find((item) => item.id === editing)
       : null;
 
     try {
+      setUploadProgress({ fileName: file?.name || name, percent: 0, stage: "starting" });
       const saved = await saveApplicationToCloud(
         {
           name,
@@ -274,6 +293,10 @@ function Application() {
         },
         file,
         editing || null,
+        (progress) => setUploadProgress({
+          fileName: file?.name || name,
+          ...progress,
+        }),
       );
 
       const item = {
@@ -291,9 +314,10 @@ function Application() {
         size: saved.size || (file ? file.size : oldItem?.size || 0),
         type: getType(
           saved.fileName || file?.name || oldItem?.fileName || "",
-          file?.type || "",
+          saved.mimeType || file?.type || "",
         ),
         url: saved.fileUrl || oldItem?.url || null,
+        downloadUrl: saved.downloadUrl || oldItem?.downloadUrl || null,
         date: saved.createdAt || oldItem?.date || new Date().toISOString(),
       };
 
@@ -312,6 +336,7 @@ function Application() {
       setPageError(error.message || "Could not save the application.");
     } finally {
       setSaving(false);
+      setTimeout(() => setUploadProgress(null), 2200);
     }
   };
 
@@ -332,7 +357,7 @@ function Application() {
     setShowForm(true);
   };
 
-  // Delete from Cloudinary/MongoDB through the backend.
+  // Delete the application and its protected MEGA attachment through the API.
   const deleteApplication = async (id) => {
     const item = applications.find((entry) => entry.id === id);
     if (!item) return;
@@ -454,7 +479,7 @@ function Application() {
         </p>
 
         <a
-          href={item.url}
+          href={item.downloadUrl || item.url}
           target="_blank"
           rel="noreferrer"
           className="primary-button"
@@ -541,7 +566,7 @@ function Application() {
               </p>
             </div>
 
-            <input
+        <input
               className="search-input"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
@@ -553,6 +578,13 @@ function Application() {
           {pageError && (
             <div className="application-error" role="alert">
               {pageError}
+            </div>
+          )}
+
+          {uploadProgress && (
+            <div className="application-upload-progress" role="status" aria-live="polite">
+              <div><span>{uploadProgress.fileName} · {uploadProgress.stage}</span><strong>{uploadProgress.percent}%</strong></div>
+              <progress max="100" value={uploadProgress.percent}>{uploadProgress.percent}%</progress>
             </div>
           )}
 
@@ -592,6 +624,7 @@ function Application() {
             <input
               ref={inputRef}
               type="file"
+              accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp,.gif,.bmp,.svg,.avif,.csv,.json,.md,.xml,.odt,.xls,.xlsx,.ods,.ppt,.pptx,.odp,.mp4,.webm,.mov,.avi,.mp3,.wav,.ogg,.m4a"
               hidden
               onChange={(event) => {
                 handleSelectedFile(event.target.files?.[0]);
@@ -700,7 +733,7 @@ function Application() {
                         {item.url && (
                           <a
                             className="download-button"
-                            href={item.url}
+                            href={item.downloadUrl || item.url}
                             target="_blank"
                             rel="noreferrer"
                             download={item.fileName || undefined}
@@ -860,6 +893,7 @@ function Application() {
                   className="form-input"
                   type="file"
                   name="file"
+                  accept={SUPPORTED_FILE_ACCEPT}
                   onChange={updateForm}
                 />
 

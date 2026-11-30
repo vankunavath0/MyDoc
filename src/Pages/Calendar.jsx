@@ -1,824 +1,297 @@
-
-import { useEffect, useState } from "react";
-import "./Calendar.css";
+﻿import { useEffect, useMemo, useState } from 'react'
+import { del, get, set } from 'idb-keyval'
+import { deleteExamFromCloud, getExamsFromCloud, saveExamToCloud } from '../services/cloudFiles'
 import {
-  deleteCalendarEvent,
-  getApplications,
-  getCalendarEvents,
-  getPeople,
-  saveCalendarEvent,
-} from "../services/cloudFiles";
-
-const pad = (value) => String(value).padStart(2, "0");
-
-const toDateKey = (date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-
-const DEFAULT_PERSON_ID = "local-demo-user";
-const todayKey = toDateKey(new Date());
-
-const eventTypes = [
-  { value: "exam", label: "Exam", color: "event-exam" },
-  { value: "deadline", label: "Deadline", color: "event-deadline" },
-  { value: "result", label: "Result", color: "event-result" },
-  { value: "other", label: "Other", color: "event-other" },
-];
-
-function Calendar() {
-  const [currentMonth, setCurrentMonth] = useState(
-    () => new Date(new Date().getFullYear(), new Date().getMonth(), 1)
-  );
-
-  const [selectedDate, setSelectedDate] = useState(todayKey);
-  const [events, setEvents] = useState([]);
-  const [people, setPeople] = useState([]);
-  const [view, setView] = useState("month");
-  const [showForm, setShowForm] = useState(false);
-  const [editingId, setEditingId] = useState(null);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  const [form, setForm] = useState({
-    title: "",
-    date: todayKey,
-    time: "09:00",
-    endTime: "10:00",
-    type: "exam",
-    notes: "",
-    personId: DEFAULT_PERSON_ID,
-  });
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadEvents() {
-      try {
-        const [savedEvents, applications, people] = await Promise.all([
-          getCalendarEvents(),
-          getApplications(),
-          getPeople(),
-        ]);
-
-        if (cancelled) return;
-
-        const personNames = new Map(
-          people.map((person) => [person._id, person.name])
-        );
-        setPeople(people.map((person) => ({
-          id: person._id,
-          name: person.name,
-        })));
-        const applicationEvents = applications.flatMap((application) => {
-          const dates = [
-            ["examDate", "exam", "Exam"],
-            ["deadline", "deadline", "Deadline"],
-            ["resultDate", "result", "Result"],
-          ];
-
-          return dates
-            .filter(([field]) => application[field])
-            .map(([field, type, label]) => ({
-              id: `application:${application._id}:${field}`,
-              title: `${label}: ${application.name}`,
-              date: application[field].slice(0, 10),
-              time: "09:00",
-              endTime: "10:00",
-              type,
-              personId: application.personId || DEFAULT_PERSON_ID,
-              personName:
-                personNames.get(application.personId) || "My Documents",
-              notes: "",
-              isApplication: true,
-            }));
-        });
-
-        setEvents([
-          ...savedEvents.map((event) => ({
-            id: event._id,
-            title: event.title,
-            date: event.date,
-            time: event.time,
-            endTime: event.endTime,
-            type: event.type,
-            notes: event.notes || "",
-            personId: event.personId || DEFAULT_PERSON_ID,
-            personName:
-              personNames.get(event.personId) || "My Documents",
-            isApplication: false,
-          })),
-          ...applicationEvents,
-        ]);
-      } catch (loadError) {
-        if (!cancelled) {
-          setError(loadError.message || "Could not load calendar events.");
-        }
-      }
-    }
-
-    loadEvents();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const year = currentMonth.getFullYear();
-  const month = currentMonth.getMonth();
-
-  const monthName = currentMonth.toLocaleDateString(undefined, {
-    month: "long",
-    year: "numeric",
-  });
-
-  const monthEvents = events.filter((event) => {
-    const date = new Date(`${event.date}T12:00:00`);
-    return date.getFullYear() === year && date.getMonth() === month;
-  });
-
-  const selectedEvents = events
-    .filter((event) => event.date === selectedDate)
-    .sort((a, b) => a.time.localeCompare(b.time));
-
-  const selectedDateLabel = new Date(
-    `${selectedDate}T12:00:00`
-  ).toLocaleDateString(undefined, {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-
-  const firstDay = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  // Show complete weeks, including days from adjacent months.
-  const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
-
-  const calendarDays = Array.from(
-    { length: totalCells },
-    (_, index) => {
-      const date = new Date(year, month, index - firstDay + 1);
-
-      return {
-        date,
-        key: toDateKey(date),
-        day: date.getDate(),
-        inCurrentMonth: date.getMonth() === month,
-      };
-    }
-  );
-
-  function changeMonth(amount) {
-    setCurrentMonth(
-      new Date(year, month + amount, 1)
-    );
-  }
-
-  function goToday() {
-    const now = new Date();
-    setCurrentMonth(new Date(now.getFullYear(), now.getMonth(), 1));
-    setSelectedDate(toDateKey(now));
-  }
-
-  function openNewEvent(date = selectedDate) {
-    setEditingId(null);
-    setForm({
-      title: "",
-      date,
-      time: "09:00",
-      endTime: "10:00",
-      type: "exam",
-      notes: "",
-      personId: DEFAULT_PERSON_ID,
-    });
-    setShowForm(true);
-  }
-
-  function openEditEvent(event) {
-    setEditingId(event.id);
-    setForm({
-      title: event.title,
-      date: event.date,
-      time: event.time,
-      endTime: event.endTime || event.time,
-      type: event.type,
-      notes: event.notes || "",
-      personId: event.personId || DEFAULT_PERSON_ID,
-    });
-    setShowForm(true);
-  }
-
-  function handleFormChange(event) {
-    const { name, value } = event.target;
-
-    setForm((current) => ({
-      ...current,
-      [name]: value,
-    }));
-  }
-
-  async function saveEvent(event) {
-    event.preventDefault();
-
-    if (
-      !form.title.trim() ||
-      !form.date ||
-      !form.time ||
-      !form.endTime
-    ) {
-      return;
-    }
-
-    if (form.endTime < form.time) {
-      alert("End time must be after the start time.");
-      return;
-    }
-
-    const eventData = {
-      ...form,
-      title: form.title.trim(),
-    };
-
-    setSaving(true);
-    setError("");
-    try {
-      const saved = await saveCalendarEvent(eventData, editingId);
-      const savedEvent = {
-        ...eventData,
-        id: saved._id,
-        personName:
-          people.find((person) => person.id === saved.personId)?.name ||
-          "My Documents",
-        isApplication: false,
-      };
-
-      setEvents((current) =>
-        editingId
-          ? current.map((item) =>
-              item.id === editingId ? savedEvent : item
-            )
-          : [...current, savedEvent]
-      );
-      setSelectedDate(form.date);
-
-      const date = new Date(`${form.date}T12:00:00`);
-      setCurrentMonth(new Date(date.getFullYear(), date.getMonth(), 1));
-      setShowForm(false);
-      setEditingId(null);
-    } catch (saveError) {
-      setError(saveError.message || "Could not save calendar event.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function deleteEvent(id) {
-    const confirmed = window.confirm(
-      "Delete this calendar event?"
-    );
-
-    if (!confirmed) return;
-
-    try {
-      await deleteCalendarEvent(id);
-      setEvents((current) =>
-        current.filter((event) => event.id !== id)
-      );
-      setError("");
-    } catch (deleteError) {
-      setError(deleteError.message || "Could not delete calendar event.");
-    }
-  }
-
-  function getType(type) {
-    return eventTypes.find((item) => item.value === type)
-      || eventTypes[3];
-  }
-
-  function formatTime(time) {
-    if (!time) return "";
-
-    const [hours, minutes] = time.split(":").map(Number);
-
-    return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(
-      undefined,
-      {
-        hour: "numeric",
-        minute: "2-digit",
-      }
-    );
-  }
-
-  return (
-    <main className="calendar-page">
-      <header className="page-header">
-        <div>
-          <span className="calendar-eyebrow">YOUR PLANNER</span>
-          <h1 className="page-title">Calendar</h1>
-          <p className="page-description">
-            Organize exams, application deadlines, results and daily schedules.
-          </p>
-        </div>
-
-        <button
-          className="primary-button"
-          onClick={() => openNewEvent()}
-        >
-          + Add Event
-        </button>
-      </header>
-
-      {error && <p className="calendar-error" role="alert">{error}</p>}
-
-      {/* Event summary */}
-      <section className="calendar-summary">
-        {eventTypes.map((type) => {
-          const count = monthEvents.filter(
-            (event) => event.type === type.value
-          ).length;
-
-          return (
-            <article
-              className="calendar-summary-card"
-              key={type.value}
-            >
-              <span className={`summary-dot ${type.color}`} />
-              <div>
-                <span>{type.label}s this month</span>
-                <strong>{count}</strong>
-              </div>
-            </article>
-          );
-        })}
-      </section>
-
-      <section className="calendar-workspace">
-        {/* Main calendar */}
-        <div className="calendar-panel">
-          <div className="calendar-controls">
-            <div className="calendar-month-controls">
-              <button
-                className="calendar-arrow"
-                onClick={() => changeMonth(-1)}
-                aria-label="Previous month"
-              >
-                ‹
-              </button>
-
-              <h2>{monthName}</h2>
-
-              <button
-                className="calendar-arrow"
-                onClick={() => changeMonth(1)}
-                aria-label="Next month"
-              >
-                ›
-              </button>
-            </div>
-
-            <div className="calendar-control-actions">
-              <button
-                className="secondary-button"
-                onClick={goToday}
-              >
-                Today
-              </button>
-
-              <div className="calendar-view-toggle">
-                <button
-                  className={view === "month" ? "active" : ""}
-                  onClick={() => setView("month")}
-                >
-                  Month
-                </button>
-
-                <button
-                  className={view === "day" ? "active" : ""}
-                  onClick={() => setView("day")}
-                >
-                  Day
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {view === "month" ? (
-            <>
-              <div className="calendar-grid calendar-weekdays">
-                {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(
-                  (day) => (
-                    <div key={day}>{day}</div>
-                  )
-                )}
-              </div>
-
-              <div className="calendar-grid calendar-dates">
-                {calendarDays.map((day) => {
-                  const dayEvents = events
-                    .filter((event) => event.date === day.key)
-                    .sort((a, b) => a.time.localeCompare(b.time));
-
-                  return (
-                    <button
-                      key={day.key}
-                      className={[
-                        "calendar-day",
-                        !day.inCurrentMonth ? "outside-month" : "",
-                        day.key === todayKey ? "today" : "",
-                        day.key === selectedDate ? "selected" : "",
-                      ].filter(Boolean).join(" ")}
-                      onClick={() => setSelectedDate(day.key)}
-                      aria-label={`${day.key}, ${dayEvents.length} events`}
-                    >
-                      <span className="calendar-day-number">
-                        {day.day}
-                      </span>
-
-                      <div className="calendar-day-events">
-                        {dayEvents.slice(0, 3).map((event) => (
-                          <span
-                            key={event.id}
-                            className={`calendar-event ${getType(event.type).color}`}
-                            title={`${event.time} — ${event.title}${event.personName ? ` · ${event.personName}` : ""}`}
-                          >
-                            <span>{event.title}</span>
-                          </span>
-                        ))}
-
-                        {dayEvents.length > 3 && (
-                          <span className="calendar-more">
-                            +{dayEvents.length - 3} more
-                          </span>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </>
-          ) : (
-            <div className="day-view">
-              <div className="day-view-heading">
-                <div>
-                  <span className="calendar-eyebrow">DAILY SCHEDULE</span>
-                  <h3>{selectedDateLabel}</h3>
-                </div>
-
-                <button
-                  className="primary-button"
-                  onClick={() => openNewEvent(selectedDate)}
-                >
-                  + Add Schedule
-                </button>
-              </div>
-
-              {Array.from({ length: 15 }, (_, index) => index + 7).map(
-                (hour) => {
-                  const hourEvents = selectedEvents.filter(
-                    (event) => Number(event.time.split(":")[0]) === hour
-                  );
-
-                  return (
-                    <div className="day-hour-row" key={hour}>
-                      <span className="day-hour-label">
-                        {formatTime(`${pad(hour)}:00`)}
-                      </span>
-
-                      <div className="day-hour-content">
-                        {hourEvents.map((event) => (
-                          <button
-                            key={event.id}
-                            className={`day-schedule-event ${getType(event.type).color}`}
-                            onClick={
-                              event.isApplication
-                                ? undefined
-                                : () => openEditEvent(event)
-                            }
-                          >
-                            <strong>{event.title}</strong>
-                            <span>
-                              {formatTime(event.time)} –{" "}
-                              {formatTime(event.endTime)}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                }
-              )}
-
-              <p className="calendar-note">
-                This view displays hourly slots from 7 AM to 9 PM.
-                Events outside these hours remain available in the daily event list.
-              </p>
-            </div>
-          )}
-
-          <div className="calendar-legend">
-            {eventTypes.map((type) => (
-              <span key={type.value}>
-                <i className={`summary-dot ${type.color}`} />
-                {type.label}
-              </span>
-            ))}
-          </div>
-        </div>
-
-        {/* Selected day's events */}
-        <aside className="schedule-panel">
-          <div className="schedule-panel-heading">
-            <div>
-              <span className="calendar-eyebrow">YOUR SCHEDULE</span>
-              <h2>{selectedDateLabel}</h2>
-            </div>
-
-            <button
-              className="calendar-add-small"
-              onClick={() => openNewEvent(selectedDate)}
-              aria-label="Add event to selected day"
-              title="Add event"
-            >
-              +
-            </button>
-          </div>
-
-          <div className="schedule-date-count">
-            {selectedEvents.length} event
-            {selectedEvents.length !== 1 ? "s" : ""} scheduled
-          </div>
-
-          {selectedEvents.length === 0 ? (
-            <div className="schedule-empty">
-              <div className="schedule-empty-icon">▦</div>
-              <h3>No events scheduled</h3>
-              <p>Add an exam, deadline, result or personal reminder.</p>
-
-              <button
-                className="secondary-button"
-                onClick={() => openNewEvent(selectedDate)}
-              >
-                + Add Event
-              </button>
-            </div>
-          ) : (
-            <div className="schedule-events-list">
-              {selectedEvents.map((event) => {
-                const type = getType(event.type);
-
-                return (
-                  <article
-                    className="schedule-event-card"
-                    key={event.id}
-                  >
-                    <div className={`schedule-event-marker ${type.color}`} />
-
-                    <div className="schedule-event-content">
-                      <span className={`schedule-type-label ${type.color}`}>
-                        {type.label}
-                      </span>
-
-                      <h3>{event.title}</h3>
-                      {event.personName && (
-                        <p className="schedule-event-notes">
-                          {event.personName}
-                        </p>
-                      )}
-
-                      <p className="schedule-event-time">
-                        {formatTime(event.time)} –{" "}
-                        {formatTime(event.endTime)}
-                      </p>
-
-                      {event.notes && (
-                        <p className="schedule-event-notes">
-                          {event.notes}
-                        </p>
-                      )}
-
-                      <div className="schedule-event-actions">
-                        {!event.isApplication && (
-                          <>
-                            <button onClick={() => openEditEvent(event)}>
-                              Edit
-                            </button>
-                            <button
-                              className="schedule-delete"
-                              onClick={() => deleteEvent(event.id)}
-                            >
-                              Delete
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="upcoming-section">
-            <h3>Upcoming events</h3>
-
-            {events
-              .filter((event) => event.date >= todayKey)
-              .sort((a, b) =>
-                `${a.date}T${a.time}`.localeCompare(
-                  `${b.date}T${b.time}`
-                )
-              )
-              .slice(0, 5)
-              .map((event) => (
-                <button
-                  className="upcoming-event"
-                  key={event.id}
-                  onClick={() => {
-                    setSelectedDate(event.date);
-                    const date = new Date(`${event.date}T12:00:00`);
-                    setCurrentMonth(
-                      new Date(date.getFullYear(), date.getMonth(), 1)
-                    );
-                    setView("day");
-                  }}
-                >
-                  <span className={`summary-dot ${getType(event.type).color}`} />
-
-                  <span className="upcoming-event-details">
-                    <strong>{event.title}</strong>
-                    <small>
-                      {new Date(`${event.date}T12:00:00`).toLocaleDateString(
-                        undefined,
-                        { day: "numeric", month: "short" }
-                      )}{" "}
-                      · {formatTime(event.time)}
-                      {event.personName && ` · ${event.personName}`}
-                    </small>
-                  </span>
-
-                  <span className="upcoming-chevron">›</span>
-                </button>
-              ))}
-
-            {events.filter((event) => event.date >= todayKey).length === 0 && (
-              <p className="upcoming-empty">No upcoming events.</p>
-            )}
-          </div>
-        </aside>
-      </section>
-
-      {/* Add/Edit event modal */}
-      {showForm && (
-        <div
-          className="calendar-modal-backdrop"
-          onClick={() => setShowForm(false)}
-        >
-          <section
-            className="calendar-form-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-label={editingId ? "Edit event" : "Add event"}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <header className="calendar-modal-header">
-              <div>
-                <h2>{editingId ? "Edit Event" : "Add Event"}</h2>
-                <p>Add an event to your calendar.</p>
-              </div>
-
-              <button
-                className="calendar-modal-close"
-                onClick={() => setShowForm(false)}
-                aria-label="Close"
-              >
-                ×
-              </button>
-            </header>
-
-            <form className="calendar-event-form" onSubmit={saveEvent}>
-              <div className="calendar-form-group">
-                <label htmlFor="event-title">Event title</label>
-                <input
-                  id="event-title"
-                  name="title"
-                  value={form.title}
-                  onChange={handleFormChange}
-                  placeholder="e.g. Semester exam"
-                  maxLength={150}
-                  required
-                  autoFocus
-                />
-              </div>
-
-              <div className="calendar-form-group">
-                <label htmlFor="event-type">Event type</label>
-                <select
-                  id="event-type"
-                  name="type"
-                  value={form.type}
-                  onChange={handleFormChange}
-                >
-                  {eventTypes.map((type) => (
-                    <option key={type.value} value={type.value}>
-                      {type.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="calendar-form-group">
-                <label htmlFor="event-person">Person</label>
-                <select
-                  id="event-person"
-                  name="personId"
-                  value={form.personId}
-                  onChange={handleFormChange}
-                  required
-                >
-                  {people.map((person) => (
-                    <option key={person.id} value={person.id}>
-                      {person.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="calendar-form-group">
-                <label htmlFor="event-date">Date</label>
-                <input
-                  id="event-date"
-                  name="date"
-                  type="date"
-                  value={form.date}
-                  onChange={handleFormChange}
-                  required
-                />
-              </div>
-
-              <div className="calendar-form-row">
-                <div className="calendar-form-group">
-                  <label htmlFor="event-time">Start time</label>
-                  <input
-                    id="event-time"
-                    name="time"
-                    type="time"
-                    value={form.time}
-                    onChange={handleFormChange}
-                    required
-                  />
-                </div>
-
-                <div className="calendar-form-group">
-                  <label htmlFor="event-end-time">End time</label>
-                  <input
-                    id="event-end-time"
-                    name="endTime"
-                    type="time"
-                    value={form.endTime}
-                    onChange={handleFormChange}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="calendar-form-group">
-                <label htmlFor="event-notes">Notes (optional)</label>
-                <textarea
-                  id="event-notes"
-                  name="notes"
-                  value={form.notes}
-                  onChange={handleFormChange}
-                  placeholder="Add exam details or reminders..."
-                  rows={3}
-                />
-              </div>
-
-              <div className="calendar-form-actions">
-                <button
-                  className="secondary-button"
-                  type="button"
-                  onClick={() => setShowForm(false)}
-                >
-                  Cancel
-                </button>
-
-                <button
-                  className="primary-button"
-                  type="submit"
-                  disabled={saving}
-                >
-                  {saving
-                    ? "Saving…"
-                    : editingId
-                      ? "Save Changes"
-                      : "Add Event"}
-                </button>
-              </div>
-            </form>
-          </section>
-        </div>
-      )}
-    </main>
-  );
+  ArrowDownToLine, BookOpen, CalendarDays, Check, ChevronDown,
+  ChevronLeft, ChevronRight, Clock3, FileText, Filter, MapPin,
+  Pencil, Plus, Search, ShieldCheck, Sparkles, Trash2, Upload, X,
+} from 'lucide-react'
+import './Calendar.css'
+
+const DB_KEY = 'govexam-tracker-exams-v1'
+const STATUSES = ['Applied', 'Admit Card Out', 'Exam Completed', 'Result Awaited']
+const statusClass = {
+  Applied: 'status-applied',
+  'Admit Card Out': 'status-admit',
+  'Exam Completed': 'status-completed',
+  'Result Awaited': 'status-result',
+}
+const pad = (n) => String(n).padStart(2, '0')
+const asDateKey = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+const parseDay = (value) => value ? new Date(`${value}T00:00:00`) : null
+const fmt = (value, options = { month: 'short', day: 'numeric', year: 'numeric' }) => value ? parseDay(value).toLocaleDateString('en-IN', options) : 'â€”'
+const safeText = (value) => value?.trim() || ''
+function getExamTarget(exam) {
+  const date = parseDay(exam.examDate)
+  if (!date) return null
+  const time = exam.shift?.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i)
+  let hours = time ? Number(time[1]) : 9
+  const minutes = time ? Number(time[2]) : 0
+  const meridiem = time?.[3]?.toUpperCase()
+  if (meridiem === 'PM' && hours < 12) hours += 12
+  if (meridiem === 'AM' && hours === 12) hours = 0
+  date.setHours(hours, minutes, 0, 0)
+  return date
 }
 
-export default Calendar;
+function seedExams() {
+  const now = new Date()
+  const today = asDateKey(now)
+  const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 16)
+  const currentMonthSample = new Date(now.getFullYear(), now.getMonth(), Math.max(1, Math.min(22, now.getDate() - 2)))
+  return [
+    {
+      id: crypto.randomUUID(), name: 'IBPS PO Prelims', body: 'Institute of Banking Personnel Selection', post: 'Probationary Officer',
+      registration: 'IBPS26PO184209', examDate: asDateKey(nextMonth), shift: '09:00 AM â€“ 10:00 AM', center: 'St. Josephâ€™s College, Bengaluru',
+      status: 'Admit Card Out', admitDate: today, deadline: '', hallTicket: null, applicationPdf: null,
+    },
+    {
+      id: crypto.randomUUID(), name: 'SBI Clerk 2026', body: 'State Bank of India', post: 'Junior Associate',
+      registration: 'SBIJA26KA090317', examDate: asDateKey(currentMonthSample), shift: '02:00 PM â€“ 03:00 PM', center: 'Government PU College, Mysuru',
+      status: 'Exam Completed', admitDate: '', deadline: today, hallTicket: null, applicationPdf: null,
+    },
+  ]
+}
+
+function Calendar() {
+  const [exams, setExams] = useState([])
+  const [loaded, setLoaded] = useState(false)
+  const [now, setNow] = useState(0)
+  const [todayKey, setTodayKey] = useState('')
+  const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1))
+  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState('All')
+  const [modal, setModal] = useState(null)
+  const [editing, setEditing] = useState(null)
+  const [selectedDate, setSelectedDate] = useState('')
+  const [notice, setNotice] = useState('')
+  const [savingExam, setSavingExam] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState(null)
+
+  useEffect(() => {
+    let mounted = true
+    async function loadExams() {
+      try {
+        let saved = await get(DB_KEY).catch(() => undefined)
+        let remote = await getExamsFromCloud()
+        if (remote.length === 0 && !Array.isArray(saved)) {
+          saved = seedExams()
+          await set(DB_KEY, saved)
+        }
+        const knownIds = new Set(remote.map((exam) => exam.id || exam._id))
+        for (const legacyExam of Array.isArray(saved) ? saved : []) {
+          const id = legacyExam.id || legacyExam._id
+          if (id && knownIds.has(id)) continue
+          const migrated = await saveExamToCloud({ ...legacyExam, id }, null)
+          remote = [...remote, migrated]
+          if (migrated.id) knownIds.add(migrated.id)
+        }
+        await del(DB_KEY).catch(() => {})
+        if (mounted) setExams(remote)
+      } catch (loadError) {
+        if (mounted) {
+          setNotice(loadError.message || 'Could not connect to the exam tracker.')
+          setExams([])
+        }
+      } finally {
+        if (mounted) setLoaded(true)
+      }
+    }
+    void loadExams()
+    const updateClock = () => {
+      const currentTime = Date.now()
+      setNow(currentTime)
+      setTodayKey(asDateKey(new Date(currentTime)))
+    }
+    const firstTick = window.setTimeout(updateClock, 0)
+    const timer = window.setInterval(updateClock, 1000)
+    return () => { mounted = false; window.clearTimeout(firstTick); window.clearInterval(timer) }
+  }, [])
+
+  useEffect(() => {
+    if (!notice) return
+    const id = setTimeout(() => setNotice(''), 3500)
+    return () => clearTimeout(id)
+  }, [notice])
+
+  const upcoming = useMemo(() => exams.filter((exam) => getExamTarget(exam)?.getTime() > now && exam.status !== 'Exam Completed').sort((a, b) => a.examDate.localeCompare(b.examDate)), [exams, now])
+  const upcomingCount = upcoming.length
+  const completedCount = exams.filter((exam) => exam.status === 'Exam Completed' || getExamTarget(exam)?.getTime() <= now).length
+  const visibleExams = exams.filter((exam) => {
+    const search = `${exam.name} ${exam.body} ${exam.post} ${exam.registration}`.toLowerCase().includes(query.toLowerCase())
+    const matches = filter === 'All' || (filter === 'Upcoming' ? upcoming.some((item) => item.id === exam.id) : exam.status === 'Exam Completed' || getExamTarget(exam)?.getTime() <= now)
+    return search && matches
+  })
+
+  function openAdd(date = '') { setEditing(null); setSelectedDate(date); setModal('form') }
+  function openEdit(exam) { setEditing(exam); setSelectedDate(''); setModal('form') }
+  async function saveExam(exam) {
+    const id = editing?.id || crypto.randomUUID()
+    const payload = {
+      ...exam,
+      id,
+      removeHallTicket: Boolean(editing?.hallTicket && !exam.hallTicket),
+      removeApplicationPdf: Boolean(editing?.applicationPdf && !exam.applicationPdf),
+    }
+    setSavingExam(true)
+    setUploadProgress({ percent: 0, stage: 'starting' })
+    try {
+      const saved = await saveExamToCloud(payload, editing?.id || null, setUploadProgress)
+      setExams((list) => editing
+        ? list.map((item) => item.id === editing.id ? saved : item)
+        : [saved, ...list])
+      setModal(null)
+      setNotice(editing ? 'Exam details updated' : 'Exam added to your tracker')
+    } catch (saveError) {
+      setNotice(saveError.message || 'Could not save the exam.')
+    } finally {
+      setSavingExam(false)
+      window.setTimeout(() => setUploadProgress(null), 2200)
+    }
+  }
+  async function deleteExam(id) {
+    const exam = exams.find((item) => item.id === id)
+    if (!window.confirm(`Delete ${exam?.name || 'this exam'} and its saved documents? This cannot be undone.`)) return
+    try {
+      await deleteExamFromCloud(id)
+      setExams((list) => list.filter((item) => item.id !== id))
+      setModal(null)
+      setNotice('Exam removed')
+    } catch (deleteError) {
+      setNotice(deleteError.message || 'Could not delete the exam.')
+    }
+  }
+
+  return <div className="govexam-embedded">
+    <main className="tracker-main" id="overview">
+      <div className="page-wrap">
+        <section className="welcome-row"><div><div className="eyebrow"><Sparkles size={14}/> YOUR EXAM JOURNEY, ORGANIZED</div><h1>Good day, aspirant<span className="wave">âœ³</span></h1><p className="intro-copy">One clear view of every application, admit card, and exam ahead.</p></div><button className="primary-button" onClick={() => openAdd()}><Plus size={18}/> Add exam</button></section>
+
+        <section className="countdowns-section" aria-label="Countdowns for all examinations">
+          <div className="countdowns-heading"><div><div className="eyebrow"><Clock3 size={14}/> LIVE EXAM COUNTDOWNS</div><h2>Every exam, in focus</h2><p>Each saved examination has its own ticking countdown.</p></div><span className="countdowns-total">{exams.length} {exams.length === 1 ? 'exam' : 'exams'}</span></div>
+          {!loaded ? <div className="countdown-card empty-countdown" role="status">Loading your private exam trackerâ€¦</div> : exams.length ? <div className="countdown-list">{exams.slice().sort((a, b) => a.examDate.localeCompare(b.examDate)).map((exam) => <ExamCountdown key={exam.id} exam={exam} now={now} onDetails={() => setModal({ type: 'detail', exam })}/>)}</div> : <div className="countdown-card empty-countdown"><div className="countdown-empty-copy"><span className="countdown-icon"><Clock3 size={18}/></span><div><h2>No exams yet</h2><p>Add your first exam to see its live countdown here.</p></div><button className="light-button" onClick={() => openAdd()}><Plus size={16}/> Add exam</button></div></div>}
+        </section>
+
+        <div className="stats-row"><StatCard icon={<CalendarDays size={17}/>} label="TOTAL EXAMS" number={exams.length} hint="In your tracker" color="blue"/><StatCard icon={<Clock3 size={17}/>} label="UPCOMING" number={upcomingCount} hint="Still ahead of you" color="violet"/><StatCard icon={<Check size={17}/>} label="COMPLETED" number={completedCount} hint="Milestones reached" color="green"/><StatCard icon={<FileText size={17}/>} label="DOCUMENTS" number={exams.filter((x) => x.hallTicket || x.applicationPdf).reduce((a, x) => a + Number(Boolean(x.hallTicket)) + Number(Boolean(x.applicationPdf)), 0)} hint="Private in MEGA" color="amber"/></div>
+
+        <section className="calendar-panel" id="calendar"><div className="section-heading"><div><div className="eyebrow">YOUR SCHEDULE</div><h2>Exam calendar</h2><p>All your important dates, at a glance.</p></div><div className="calendar-controls"><button className="today-button" onClick={() => setMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}>Today</button><button className="round-control" title="Previous month" aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft size={18}/></button><button className="round-control" title="Next month" aria-label="Next month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight size={18}/></button><strong className="current-month">{month.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}</strong></div></div>
+          <MonthCalendar month={month} exams={exams} todayKey={todayKey} onPickDate={openAdd} onOpenExam={(exam) => setModal({ type: 'detail', exam })}/>
+          <div className="calendar-legend"><span><i className="legend-exam"/> Exam date</span><span><i className="legend-admit"/> Admit card</span><span><i className="legend-deadline"/> Application deadline</span><span className="legend-note"><span className="today-indicator"/> Today</span></div>
+        </section>
+
+        <section className="exam-section" id="exams"><div className="section-heading list-heading"><div><div className="eyebrow">STAY ON TOP OF EVERY APPLICATION</div><h2>My examinations <span className="heading-count">{exams.length}</span></h2><p>Your applications and important documents, all in one place.</p></div><button className="primary-button compact" onClick={() => openAdd()}><Plus size={17}/> Add exam</button></div>
+          <div className="list-toolbar"><div className="searchbox"><Search size={17}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search exams, bodies, or registration no." aria-label="Search exams"/>{query && <button onClick={() => setQuery('')} aria-label="Clear search"><X size={15}/></button>}</div><div className="filter-tabs" aria-label="Filter examinations">{['All', 'Upcoming', 'Completed'].map((tab) => <button key={tab} className={filter === tab ? 'selected' : ''} onClick={() => setFilter(tab)}>{tab}</button>)}</div></div>
+          <div className="exam-list">{!loaded ? <div className="empty-list">Loading saved examsâ€¦</div> : visibleExams.map((exam) => <ExamRow key={exam.id} exam={exam} onClick={() => setModal({ type: 'detail', exam })} onEdit={() => openEdit(exam)} onDelete={() => deleteExam(exam.id)}/>)}
+            {!visibleExams.length && <div className="empty-list"><span><Filter size={20}/></span><strong>{exams.length ? 'No exams match this view' : 'Your exam list is ready'}</strong><p>{exams.length ? 'Try changing your search or filter.' : 'Add your first exam to start organizing your journey.'}</p>{!exams.length && <button className="primary-button compact" onClick={() => openAdd()}><Plus size={16}/> Add exam</button>}</div>}
+          </div>
+        </section>
+        <footer className="page-footer"><span><ShieldCheck size={14}/> Private workspace storage Â· Files remain behind your sign-in</span><span>GovExam Tracker <span className="footer-dot">Â·</span> Built for your next big step</span></footer>
+      </div>
+    </main>
+    {modal === 'form' && <ExamForm initial={editing} initialDate={selectedDate} onSave={saveExam} saving={savingExam} uploadProgress={uploadProgress} onClose={() => setModal(null)}/>}
+    {modal?.type === 'detail' && <ExamDetail exam={modal.exam} now={now} onClose={() => setModal(null)} onEdit={() => openEdit(modal.exam)} onDelete={() => deleteExam(modal.exam.id)}/>}
+    {notice && <div role="status" className="toast"><Check size={16}/>{notice}</div>}
+  </div>
+}
+
+export default Calendar
+
+function Countdown({ target, now }) {
+  const seconds = Math.max(0, Math.floor(((target || now) - now) / 1000))
+  const parts = [Math.floor(seconds / 86400), Math.floor(seconds % 86400 / 3600), Math.floor(seconds % 3600 / 60), seconds % 60]
+  return <div className="timer-grid">{parts.map((value, i) => <div className="timer-part" key={i}><strong>{pad(value)}</strong><span>{['DAYS', 'HOURS', 'MINUTES', 'SECONDS'][i]}</span></div>)}</div>
+}
+
+function ExamCountdown({ exam, now, onDetails }) {
+  const examTarget = getExamTarget(exam)?.getTime()
+  const passed = exam.status === 'Exam Completed' || !examTarget || examTarget <= now
+  const target = passed ? now : examTarget
+  const countdownLabel = exam.status === 'Exam Completed' ? 'EXAM COMPLETED' : passed ? 'EXAM TIME ELAPSED' : 'LIVE EXAM COUNTDOWN'
+  return <article className={`countdown-card exam-countdown ${passed ? 'exam-passed' : ''}`} aria-label={`${exam.name} countdown`}>
+    <div className="countdown-main">
+      <div className="countdown-label"><span className="countdown-icon"><Clock3 size={17}/></span>{countdownLabel} <span className="countdown-live"><i/>{passed ? 'COUNTDOWN COMPLETE' : 'TICKING NOW'}</span></div>
+      <h2>{exam.name}</h2><div className="exam-subtitle">{exam.post || exam.body} <span>Â·</span> {exam.body}</div>
+      <div className="countdown-meta"><span><CalendarDays size={15}/>{fmt(exam.examDate, { weekday: 'short', month: 'long', day: 'numeric' })}</span><span><Clock3 size={15}/>{exam.shift || 'Shift not set'}</span><span><MapPin size={15}/>{exam.center || 'Center not set'}</span></div>
+    </div>
+    <Countdown target={target} now={now}/>
+    <div className="countdown-foot"><span className={`status-badge ${statusClass[exam.status]}`}>{exam.status}</span><button onClick={onDetails}>View exam details <ChevronRight size={15}/></button></div>
+  </article>
+}
+
+function StatCard({ icon, label, number, hint, color }) { return <div className="stat-card"><div className={`stat-icon ${color}`}>{icon}</div><div className="stat-info"><span>{label}</span><div><strong>{number}</strong><small>{hint}</small></div></div></div> }
+
+function useObjectUrl(blob) {
+  const [objectUrl, setObjectUrl] = useState('')
+  useEffect(() => {
+    if (typeof Blob === 'undefined' || !(blob instanceof Blob)) return
+    const createdUrl = URL.createObjectURL(blob)
+    // This effect mirrors the browser URL allocation and cleanup lifecycle.
+    // oxlint-disable-next-line react/set-state-in-effect
+    setObjectUrl(createdUrl)
+    return () => URL.revokeObjectURL(createdUrl)
+  }, [blob])
+  return typeof Blob !== 'undefined' && blob instanceof Blob ? objectUrl : ''
+}
+
+function buildMonthGrid(year, monthIndex) {
+  const start = new Date(year, monthIndex, 1)
+  const offset = (start.getDay() + 6) % 7
+  const days = new Date(year, monthIndex + 1, 0).getDate()
+  return { offset, days, cells: Math.ceil((offset + days) / 7) * 7 }
+}
+
+function MonthCalendar({ month, exams, todayKey, onPickDate, onOpenExam }) {
+  const { offset, days, cells } = buildMonthGrid(month.getFullYear(), month.getMonth())
+  const itemsFor = (key) => exams.flatMap((exam) => [
+    exam.examDate === key && { type: 'exam', label: exam.name, exam },
+    exam.admitDate === key && { type: 'admit', label: `${exam.name} Â· Admit card`, exam },
+    exam.deadline === key && { type: 'deadline', label: `${exam.name} Â· Deadline`, exam },
+  ].filter(Boolean))
+  return <div className="calendar-grid"><div className="weekday-row">{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => <div key={d}>{d}</div>)}</div><div className="date-grid">{Array.from({ length: cells }, (_, i) => {
+    const day = i - offset + 1
+    const valid = day > 0 && day <= days
+    const date = valid ? new Date(month.getFullYear(), month.getMonth(), day) : null
+    const key = date && asDateKey(date)
+    const list = key ? itemsFor(key) : []
+    return <button key={i} className={`day-cell ${valid ? '' : 'outside'} ${key === todayKey ? 'is-today' : ''}`} onClick={() => valid && onPickDate(key)} disabled={!valid} aria-label={valid ? `${date.toLocaleDateString('en-IN', { dateStyle: 'full' })}${list.length ? `, ${list.length} events` : ''}. Add exam or milestone` : undefined}>
+      <span className="day-number">{valid && <>{day}{key === todayKey && <i/>}</>}</span><div className="day-events">{list.slice(0, 3).map((item, idx) => <span key={`${item.type}-${idx}`} className={`event-pill ${item.type}`} title={`${item.label} â€” click for details`} onClick={(e) => { e.stopPropagation(); onOpenExam(item.exam) }}><i/>{item.label}</span>)}{list.length > 3 && <span className="more-events">+{list.length - 3} more</span>}</div>
+    </button>
+  })}</div></div>
+}
+
+function ExamRow({ exam, onClick, onEdit, onDelete }) {
+  const docs = Number(Boolean(exam.hallTicket)) + Number(Boolean(exam.applicationPdf))
+  return <article className="exam-row"><div className="exam-date-block"><strong>{parseDay(exam.examDate).toLocaleDateString('en-IN', { day: '2-digit' })}</strong><span>{parseDay(exam.examDate).toLocaleDateString('en-IN', { month: 'short' }).toUpperCase()}</span></div><div className="exam-row-info" onClick={onClick} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && onClick()}><div className="exam-row-title"><h3>{exam.name}</h3><span className={`status-badge ${statusClass[exam.status]}`}>{exam.status}</span></div><p>{exam.body} <span>Â·</span> {exam.post}</p><div className="row-meta"><span><CalendarDays size={13}/>{fmt(exam.examDate, { weekday: 'short', month: 'short', day: 'numeric' })}</span><span><Clock3 size={13}/>{exam.shift || 'Time not set'}</span>{docs > 0 && <span className="doc-chip"><FileText size={13}/>{docs} document{docs !== 1 && 's'}</span>}</div></div><div className="row-documents">{exam.hallTicket && <a href={exam.hallTicket.downloadUrl} target="_blank" rel="noreferrer" download={exam.hallTicket.name || `${exam.name}-hall-ticket.pdf`} title="Download hall ticket" onClick={(e) => e.stopPropagation()}><ArrowDownToLine size={15}/><span>Hall ticket</span></a>}{exam.applicationPdf && <a href={exam.applicationPdf.downloadUrl} target="_blank" rel="noreferrer" download={exam.applicationPdf.name || `${exam.name}-application.pdf`} title="Download application" onClick={(e) => e.stopPropagation()}><ArrowDownToLine size={15}/><span>Application</span></a>}{!docs && <span className="no-docs">No documents</span>}</div><div className="row-actions"><button title="Edit exam" aria-label={`Edit ${exam.name}`} onClick={onEdit}><Pencil size={16}/></button><button title="Delete exam" aria-label={`Delete ${exam.name}`} onClick={onDelete}><Trash2 size={16}/></button></div><button className="row-open" aria-label={`View ${exam.name}`} onClick={onClick}><ChevronRight size={18}/></button></article>
+}
+
+function FileField({ label, value, onChange, kind }) {
+  const [preview, setPreview] = useState(false)
+  const objectUrl = useObjectUrl(value)
+  const fileUrl = value?.fileUrl || objectUrl
+  return <div className="file-field"><label>{label}<span>PDF only</span></label>{value ? <div className="uploaded-file"><span className="pdf-icon"><FileText size={17}/></span><div className="uploaded-info"><strong>{value.name}</strong><small>{(value.size / 1024 / 1024).toFixed(2)} MB Â· Private in MEGA</small></div><button type="button" className="file-preview" onClick={() => setPreview(true)}>Preview</button><a className="file-preview" href={value.downloadUrl || objectUrl} target="_blank" rel="noreferrer" download={value.name} aria-label={`Download ${label}`}>Download</a><button type="button" className="remove-file" title={`Remove ${label}`} aria-label={`Remove ${label}`} onClick={() => onChange(null)}><X size={16}/></button>{preview && <div className="preview-overlay" onClick={() => setPreview(false)}><div className="preview-dialog" onClick={(e) => e.stopPropagation()}><div className="preview-head"><span>{value.name}</span><button onClick={() => setPreview(false)} aria-label="Close preview"><X size={19}/></button></div><iframe title={`${kind} PDF preview`} src={fileUrl}/></div></div>}</div> : <label className="dropzone" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const file = e.dataTransfer.files?.[0]; if (file) onChange(file) }}><input type="file" accept="application/pdf,.pdf" onChange={(e) => { const file = e.target.files?.[0]; if (file) onChange(file); e.target.value = '' }}/><span className="upload-icon"><Upload size={17}/></span><span><strong>Choose PDF file</strong><small>or drag it here Â· max 20 MB</small></span></label>}</div>
+}
+
+function ExamForm({ initial, initialDate, onSave, onClose, saving, uploadProgress }) {
+  const [form, setForm] = useState(() => initial ? { ...initial } : { name: '', body: '', post: '', registration: '', examDate: initialDate || '', shift: '', center: '', status: 'Applied', admitDate: '', deadline: '', hallTicket: null, applicationPdf: null })
+  const [error, setError] = useState('')
+  const update = (key, value) => setForm((current) => ({ ...current, [key]: value }))
+  function submit(e) {
+    e.preventDefault()
+    if (!safeText(form.name) || !safeText(form.body) || !form.examDate) { setError('Add the exam name, conducting body, and exam date.'); return }
+    if ([form.hallTicket, form.applicationPdf].some((file) => file && (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')))) { setError('Please upload PDF files only.'); return }
+    if ([form.hallTicket, form.applicationPdf].some((file) => file && file.size > 20 * 1024 * 1024)) { setError('Each PDF must be smaller than 20 MB.'); return }
+    setError(''); onSave({ ...form, name: safeText(form.name), body: safeText(form.body), post: safeText(form.post), registration: safeText(form.registration), center: safeText(form.center) })
+  }
+  return <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && !saving && onClose()}><section className="modal form-modal" role="dialog" aria-modal="true" aria-labelledby="form-title"><div className="modal-header"><div><span className="modal-kicker">YOUR EXAM RECORD</span><h2 id="form-title">{initial ? 'Edit examination' : 'Add an examination'}</h2><p>Keep your important dates and documents together.</p></div><button className="modal-close" onClick={onClose} aria-label="Close" disabled={saving}><X size={20}/></button></div><form onSubmit={submit}><div className="form-scroll"><div className="form-section-title"><span>01</span><strong>Exam details</strong></div><div className="form-grid"><Field label="Exam name *" placeholder="e.g. SBI PO 2026" value={form.name} onChange={(v) => update('name', v)}/><Field label="Conducting body *" placeholder="e.g. State Bank of India" value={form.body} onChange={(v) => update('body', v)}/><Field label="Post / role" placeholder="e.g. Probationary Officer" value={form.post} onChange={(v) => update('post', v)}/><Field label="Registration / roll number" placeholder="Your registration number" value={form.registration} onChange={(v) => update('registration', v)}/><Field label="Exam date *" type="date" value={form.examDate} onChange={(v) => update('examDate', v)}/><Field label="Shift timing" placeholder="e.g. 09:00 AM â€“ 10:00 AM" value={form.shift} onChange={(v) => update('shift', v)}/><div className="form-field"><label>Application status</label><div className="select-wrap"><select value={form.status} onChange={(e) => update('status', e.target.value)}>{STATUSES.map((status) => <option key={status}>{status}</option>)}</select><ChevronDown size={16}/></div></div><Field label="Exam center / city" placeholder="Center address or city" value={form.center} onChange={(v) => update('center', v)} wide/></div>
+      <div className="form-section-title section-spaced"><span>02</span><strong>Other important dates <small>Optional</small></strong></div><div className="form-grid"><Field label="Admit card release" type="date" value={form.admitDate} onChange={(v) => update('admitDate', v)}/><Field label="Application deadline" type="date" value={form.deadline} onChange={(v) => update('deadline', v)}/></div>
+      <div className="form-section-title section-spaced"><span>03</span><strong>Document vault <small>Stored privately in MEGA</small></strong></div><div className="files-grid"><FileField label="Hall ticket / admit card" kind="hall ticket" value={form.hallTicket} onChange={(v) => update('hallTicket', v)}/><FileField label="Submitted application" kind="application" value={form.applicationPdf} onChange={(v) => update('applicationPdf', v)}/></div>{uploadProgress && <div className="exam-upload-progress" role="status" aria-live="polite"><span>{uploadProgress.stage || 'Saving'}</span><strong>{uploadProgress.percent || 0}%</strong><progress max="100" value={uploadProgress.percent || 0}/></div>}{error && <div role="alert" className="form-error">{error}</div>}</div><div className="form-footer"><span><ShieldCheck size={14}/> Private files behind your workspace sign-in</span><div><button type="button" className="secondary-button" onClick={onClose} disabled={saving}>Cancel</button><button type="submit" className="primary-button" disabled={saving}><Check size={16}/>{saving ? 'Saving...' : initial ? 'Save changes' : 'Submit exam'}</button></div></div></form></section></div>
+}
+
+function Field({ label, type = 'text', placeholder, value, onChange, wide }) { return <div className={`form-field ${wide ? 'wide' : ''}`}><label>{label}</label><input type={type} placeholder={placeholder} value={value || ''} onChange={(e) => onChange(e.target.value)}/></div> }
+
+function ExamDetail({ exam, now, onClose, onEdit, onDelete }) {
+  const days = Math.max(0, Math.ceil((getExamTarget(exam).getTime() - now) / 86400000))
+  return <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}><section className="modal detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title"><div className="detail-top"><div className="detail-mark"><CalendarDays size={21}/></div><button className="modal-close" onClick={onClose} aria-label="Close"><X size={20}/></button></div><span className="modal-kicker">EXAM DETAILS</span><div className="detail-title-row"><div><h2 id="detail-title">{exam.name}</h2><p>{exam.body}</p></div><span className={`status-badge ${statusClass[exam.status]}`}>{exam.status}</span></div><div className="detail-countdown"><div><span>{days === 0 ? 'EXAM DAY' : 'DAYS TO GO'}</span><strong>{days === 0 ? 'Today' : days}</strong></div><div><CalendarDays size={18}/><span>{fmt(exam.examDate, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</span></div></div><div className="detail-info-grid"><DetailInfo label="POST / ROLE" value={exam.post}/><DetailInfo label="REGISTRATION NO." value={exam.registration}/><DetailInfo label="SHIFT TIMING" value={exam.shift}/><DetailInfo label="EXAM CENTER" value={exam.center} icon={<MapPin size={14}/>}/><DetailInfo label="ADMIT CARD RELEASE" value={fmt(exam.admitDate)}/><DetailInfo label="APPLICATION DEADLINE" value={fmt(exam.deadline)}/></div><div className="detail-docs"><div className="detail-doc-head"><h3>Your documents</h3><span>PDF Â· Private in MEGA</span></div><DocumentLink file={exam.hallTicket} fallback={`${exam.name}-hall-ticket.pdf`} label="Hall ticket / admit card"/><DocumentLink file={exam.applicationPdf} fallback={`${exam.name}-application.pdf`} label="Submitted application"/></div><div className="detail-footer"><button className="delete-link" onClick={onDelete}><Trash2 size={15}/> Delete exam</button><div><button className="secondary-button" onClick={onClose}>Close</button><button className="primary-button" onClick={onEdit}><Pencil size={15}/> Edit exam</button></div></div></section></div>
+}
+function DetailInfo({ label, value, icon }) { return <div><span>{label}</span><strong>{icon}{value || 'â€”'}</strong></div> }
+function DocumentLink({ file, fallback, label }) { const objectUrl = useObjectUrl(file); const fileUrl = file?.fileUrl || objectUrl; return <div className={`document-link ${file ? '' : 'missing'}`}><span className="doc-file-icon"><FileText size={17}/></span><span className="document-label"><strong>{label}</strong><small>{file ? `${file.name} Â· ${(file.size / 1024 / 1024).toFixed(2)} MB` : 'No PDF uploaded'}</small></span>{file ? <><button title="Preview PDF" onClick={() => window.open(fileUrl, '_blank', 'noopener,noreferrer')}><BookOpen size={16}/> Preview</button><a href={file.downloadUrl || objectUrl} target="_blank" rel="noreferrer" download={file.name || fallback} title={`Download ${label}`}><ArrowDownToLine size={16}/> Download</a></> : <span className="doc-missing">Not added</span>}</div> }
